@@ -7,6 +7,9 @@
   var UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size';
   var tokens = {};
   var probeName = null;
+  // Ids of the files this page created in this run, from Google's own create receipts. Step 5 deletes these and
+  // nothing else: never anything found by listing (the folder may hold another app's data, such as a user key).
+  var created = [];
   var out = document.getElementById('out');
   function log(s, cls) {
     var line = document.createElement('div');
@@ -51,7 +54,8 @@
     var meta = JSON.stringify({ name: name, parents: ['appDataFolder'] });
     var payload = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta +
       '\r\n--' + b + '\r\nContent-Type: application/octet-stream\r\n\r\n' + body + '\r\n--' + b + '--';
-    return call(k, UPLOAD, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: payload });
+    return call(k, UPLOAD, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: payload })
+      .then(function (f) { if (f && f.id) created.push({ client: k, id: f.id, name: f.name }); return f; });
   }
   function list(k) {
     return call(k, API + '/files?spaces=appDataFolder&fields=files(id,name,size,createdTime)&pageSize=100').then(function (j) { return j.files || []; });
@@ -96,10 +100,12 @@
       });
   });
   run('x', function () {
-    return list('A').then(function (fs) {
-      return Promise.all(fs.map(function (f) { return call('A', API + '/files/' + f.id, { method: 'DELETE' }); })).then(function () {
-        log('client A deleted ' + fs.length + ' file(s) from its app data folder');
-      });
-    });
+    var mine = created.slice();
+    if (!mine.length) { log('nothing to delete: this page has created no file in this run (files from earlier runs, or from any other app, are left alone)'); return Promise.resolve(); }
+    var gone = 0;
+    return mine.reduce(function (p, f) {
+      return p.then(function () { return call(f.client, API + '/files/' + encodeURIComponent(f.id), { method: 'DELETE' }); })
+        .then(function () { gone++; created = created.filter(function (c) { return c.id !== f.id; }); log('deleted ' + f.name + ' (id ' + f.id + '), created by this page with client ' + f.client); });
+    }, Promise.resolve()).then(function () { log('deleted ' + gone + ' file(s), all created by this page in this run; nothing else was touched'); });
   });
 })();
