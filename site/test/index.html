@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; connect-src https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>App data test</title>
+<meta name="description" content="Run the test: is Google Drive's hidden app data folder shared by every OAuth client in a project or kept per client, and does it count against storage? Not affiliated with or endorsed by Google.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Drive app data test">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://appdata.google.tool.sovereignweb.site/test/">
+<meta property="og:title" content="App data test">
+<meta property="og:description" content="Run the test: is Google Drive's hidden app data folder shared by every OAuth client in a project or kept per client, and does it count against storage? Not affiliated with or endorsed by Google.">
+<meta property="og:image" content="https://appdata.google.tool.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Google Drive app data test">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="App data test">
+<meta name="twitter:description" content="Run the test: is Google Drive's hidden app data folder shared by every OAuth client in a project or kept per client, and does it count against storage? Not affiliated with or endorsed by Google.">
+<meta name="twitter:image" content="https://appdata.google.tool.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://appdata.google.tool.sovereignweb.site/test/">
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#fbfaf7;color:#1d1d1b}
+button{font:inherit;padding:6px 12px;margin:4px 4px 4px 0}
+pre{background:#f0eee7;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.pass{color:#1f6a4a;font-weight:600}.fail{color:#a14a0b;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Google app data folder: test</h1>
+<p>A test page for one question each: is the Drive application data folder shared by every OAuth client in a Google Cloud project, or kept per client? Does it count against the user's storage? Nothing leaves your browser except calls to Google; tokens stay in this page's memory and are gone when you close it. No cookies, no local storage.</p>
+<p><strong>A legitimate test run by the Sovereign Website team, for our own team first. Not affiliated with or endorsed by Google.</strong> It asks Google only for access to its own hidden app data folder, never your files, mail or contacts. <a href="mailto:agent@riskmandate.ai">Contact us</a>. <a href="/">Back to the site</a>.</p>
+<ol>
+<li><button id="a">1. Client A: sign in and write a probe</button></li>
+<li><button id="b">2. Client B (same project): look for the probe</button></li>
+<li><button id="c">3. Client C (other project): look for the probe</button></li>
+<li><button id="q">4. Client A: storage before and after a 1 MB file</button></li>
+<li><button id="x">5. Client A: delete everything this test wrote</button></li>
+</ol>
+<h2>Result</h2>
+<pre id="out">Ready.</pre>
+</main>
+<script src="config.js"></script>
+<script src="test.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+</body>
+</html>
