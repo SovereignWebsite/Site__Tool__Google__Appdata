@@ -1,0 +1,176 @@
+
+.mapframe{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(19rem,1fr);overflow:hidden}
+.maparea{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;background:var(--note)}
+.maphead{padding:1.2rem 1.55rem .25rem}
+.diagram{position:relative;width:100%;max-width:41rem;align-self:center}
+.diagram>svg{width:100%}
+.diagram .hit{position:absolute;transform:translate(-50%,-50%);padding:0;width:21%;height:25%;border-radius:50%;background:transparent}
+.diagram .hit:hover{background:transparent;box-shadow:0 0 0 2px var(--accent)}.n0{left:21.2%;top:47%}.n1{left:44.4%;top:71%}.n2{left:75%;top:39%}
+.legend{display:flex;justify-content:space-evenly;align-items:stretch;padding:0 .5rem .85rem;gap:.2rem}
+.legendItem{font-size:.875rem;line-height:1.3;padding:.25rem .45rem;gap:.3rem}
+.legendItem b,.lesson li b{font:600 .94rem var(--mono);background:var(--surface);min-width:1.7rem;height:1.7rem;display:grid;place-items:center;border:1px solid var(--field-border);border-radius:50%}
+.stepbox{display:flex;flex-direction:column;justify-content:space-between;gap:1.45rem;border-left:1px solid var(--line)}
+.stepbox h2{font-size:clamp(1.6rem,2.7vw,2.25rem)}.stepbox .method{color:var(--muted)}
+.progress{display:flex;gap:.35rem}.progress span{flex:1;height:5px;border-radius:1rem;background:var(--line)}.progress .filled{background:var(--accent)}
+.rbar{padding:1.3rem 0 0;gap:1rem}.rbar>.row:first-child,.strip>div{flex:1 1 17rem;flex-wrap:nowrap}
+.rbar>.row:first-child>svg{width:2.6rem;height:2.6rem;padding:.55rem;background:var(--accent-soft);border-radius:50%;color:var(--accent)}
+.rbar .small{max-width:38rem}.rbar strong{font-size:1rem}.observations{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.observations div{display:grid;border-top:1px solid var(--line);padding-top:.5rem}.observations small{color:var(--muted)}
+.folders,.terminal{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);overflow:hidden}.browserlist{background:var(--note);border-right:1px solid var(--line);padding:1rem;display:grid;gap:.6rem;align-content:start}
+.filerow{width:100%;justify-content:flex-start;gap:.8rem;text-align:left;padding:1rem;background:var(--surface);border-color:var(--line)}.filerow small{display:block;font-weight:400;color:var(--muted)}.filerow .ic:last-child{margin-left:auto;color:var(--accent)}
+.strip{padding:1rem 0;border-bottom:1px solid var(--line)}.strip h2{font-size:1.35rem;margin-bottom:.25rem}
+.journal{max-width:58rem;margin:auto}.journal h1,.journal h2,.paperBody p{font-family:var(--serif)}.journal h1{padding:1.8rem 0;font-weight:400}.paperBody{display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding:1.6rem 0;border-block:1px solid var(--fg)}.byline{border-block:3px double var(--fg);margin-top:1rem;display:flex;align-items:center;justify-content:space-between;font:1rem var(--mono)}
+@container(max-width:930px){.mapframe{grid-template-columns:minmax(0,1.42fr) minmax(17rem,1fr)}.legendItem{flex-direction:column;gap:.35rem;font-size:.875rem}.maphead{padding:.9rem 1rem 0}.stepbox{gap:1rem;padding:1.25rem}.stepbox p{font-size:1rem}}
+@container(max-width:690px){.mapframe,.folders,.terminal,.paperBody{grid-template-columns:minmax(0,1fr)}.stepbox,.browserlist{border:0}.stepbox{border-top:1px solid var(--line)}.diagram{max-width:28rem}.legendItem{padding:.25rem}.maphead{font-size:.94rem}.maphead .hint{font-size:.875rem}.legend{padding-bottom:.45rem}.rbar{gap:.7rem}.strip .main{width:100%}.terminal .calls{grid-template-columns:repeat(2,minmax(0,1fr));padding:1rem;border-right:0;border-bottom:1px solid var(--line)}.terminal .calls button{flex-wrap:wrap}.rbar>.row{gap:.5rem}.rbar>.row:first-child>svg{display:none}.byline{font-size:.875rem}.browserlist .row{gap:.25rem}.browserlist .row button{padding:.35rem;font-size:.875rem}}
+@container(max-width:380px){.maphead .hint{display:none}.legendItem{font-size:.875rem;max-width:32%}.intro p{margin-top:.45rem}.legendItem b{font-size:.875rem}.maphead{padding-top:.6rem}.diagram{max-width:17rem}.stepbox{gap:.8rem;padding:1rem}}
+
+.mapkey{text-align:center;color:var(--muted);padding:.15rem .5rem .35rem}
+
+/* Project map. Project boundaries stay visible while the lookup is drawn. */
+.bodyframe[data-design="0"] .intro h1{font-size:clamp(2.15rem,5.5cqw,4.15rem);letter-spacing:-.065em}
+.bodyframe[data-design="0"] .intro h1 em{font:inherit;color:var(--accent)}
+.maparea{background:radial-gradient(ellipse 53% 66% at 24% 59%,var(--accent-soft),transparent),radial-gradient(ellipse 36% 50% at 79% 43%,var(--wash),transparent),var(--note)}
+.mapframe{border-radius:1.6rem;box-shadow:0 1rem 2.6rem #0000000a}
+.maphead strong,.stepbox .mono{font:600 .91rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.stepbox h2{font-size:clamp(1.7rem,3.1cqw,2.4rem);letter-spacing:-.05em}
+.stepbox .main{justify-content:space-between;padding-inline:1.4rem;min-height:3.6rem}
+.diagram .hit:is(:hover,:focus-visible){background:transparent}
+.mapkey{font-size:.875rem}
+.legendItem b{border-radius:.5rem}
+.diagram .pulseRoute,.diagram .locator{opacity:0}
+.diagram .hit:focus-visible{outline-offset:2px}
+.stepbox .method{align-self:center}
+@container(min-width:900px){.mapkey{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.legend{padding-bottom:1rem}}
+
+/* Guided run. The five checkpoints keep their positions as the lesson advances. */
+.lessonHead .tagline,.journal .tagline{margin:0}
+.lesson ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;gap:.5rem;padding:1.6rem 0 1.8rem;color:var(--muted)}
+.lesson li{display:flex;gap:.6rem;align-items:center;font-size:.98rem;position:relative}
+.lesson li:not(:last-child)::after{content:"";height:1px;flex:auto;background:var(--field-border)}
+.lesson li.active{color:var(--accent);font-weight:690}.lesson li b{width:2.1rem;height:2.1rem;flex:none}
+.lesson .active b{background:var(--accent);color:var(--on-accent);border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.guideHero{background:var(--surface);border:1px solid var(--line);border-radius:2.2rem;overflow:hidden;display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);min-height:clamp(26rem,40cqw,30rem)}
+.guideHero section{align-content:center;gap:1.3rem;padding:clamp(1.5rem,4.2cqw,3.45rem)}
+.guideHero h1{font-size:clamp(2.3rem,5.35cqw,4.1rem);line-height:1.02;font-weight:680}
+.guideHero .kicker{font-size:.9rem;text-transform:none;letter-spacing:0;font-weight:700}
+.guideHero p{font-size:clamp(1.04rem,1.65cqw,1.24rem);color:var(--muted)}
+.guideHero .main,.guideHero .flat{border-radius:3rem}.guideHero .main{min-height:3.5rem;padding-inline:1.45rem}
+.glassArt{display:grid;position:relative;min-height:16rem;background:#081319}
+.glassArt img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.glassArt div{z-index:1;align-self:end;display:flex;justify-content:space-between;padding:3.5rem 1.5rem 1.15rem;color:white;background:linear-gradient(transparent,#030912f7);font-size:1rem}
+.glassArt span{font:1rem/1.5 var(--mono)}
+
+/* File inspector. Receipts, inventory and protected files share one pane. */
+.bodyframe[data-design="2"] .intro h1{font-size:clamp(2.15rem,3.8cqw,3rem);letter-spacing:-.045em}
+.bodyframe[data-design="2"] .intro{margin-bottom:1.3rem}
+.bodyframe[data-design="2"] .intro p{margin-top:.25rem;color:var(--muted)}
+.folders{border-radius:.8rem;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}
+.browserlist{background:var(--surface);padding:1.15rem;gap:.4rem}
+.browserlist .row{padding-bottom:.65rem;gap:.3rem}
+.browserlist .row button{border-radius:3rem}
+.filerow{padding:.74rem .95rem;border-color:transparent;border-bottom-color:var(--line);border-radius:.45rem;overflow-wrap:anywhere}
+.filerow .ic:first-child{color:var(--other);width:2.6rem;height:2.6rem;padding:.5rem;border-radius:.55rem;background:var(--wash)}
+.fileDetail{background:var(--note);gap:.6rem;align-content:start}
+.fileDetail .kicker{margin-top:.3rem;font-size:.875rem}
+.fileDetail h2{font-size:clamp(1.45rem,2.55cqw,2rem)}
+.inventory{display:flex;align-items:center;gap:1.3rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.inventory svg{width:5.4rem;flex:none}.inventory>div{display:grid;gap:.22rem}
+.inventory span{display:flex;align-items:center;gap:.5rem;font-size:.92rem}
+.inventory i{width:.72rem;height:.72rem;border-radius:1rem;background:var(--accent)}.inventory span:last-child i{background:var(--other)}
+.attributes{display:grid;gap:.3rem;margin:0;font-size:.96rem}.attributes div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}.attributes dd{font-family:var(--mono);margin:0}.attributes dt,.fileDetail p{color:var(--muted)}
+.bodyframe[data-design="2"] .strip{background:var(--surface);padding:1.3rem;margin-top:1rem;border-radius:.8rem;border:1px solid var(--line)}
+.bodyframe[data-design="2"] .main{border-radius:.5rem}
+
+/* Console. A 5-section tape identifies the selected API stage. */
+.bodyframe[data-design="3"] :is(button,.card,pre,.rbar .ic){border-radius:0}
+.bodyframe[data-design="3"] .intro h1{font-weight:900;font-size:clamp(2.35rem,6cqw,4.8rem);text-transform:uppercase;line-height:.99;letter-spacing:-.075em}
+.bodyframe[data-design="3"] .intro h1:before{content:"";display:inline-block;width:.32em;height:.73em;background:var(--accent);margin-right:.19em}
+.bodyframe[data-design="3"] .intro{margin-bottom:1.25rem}
+.bodyframe[data-design="3"] .tagline,.bodyframe[data-design="3"] button{font-family:var(--mono)}
+.terminal{grid-template-columns:minmax(16rem,.5fr) minmax(0,1fr);background:var(--surface);color:var(--fg);border:2px solid currentColor}
+.terminal .calls{gap:0;background:var(--note);border-right:2px solid var(--fg);align-content:stretch;grid-template-rows:repeat(5,1fr)}
+.terminal .calls button{gap:.65rem;font-size:.92rem;text-align:left;justify-content:flex-start;padding:.95rem;border-bottom:1px solid var(--line)}
+.terminal .calls button:focus-visible{outline-offset:-5px}
+.terminal .calls button.selected{background:var(--accent);color:var(--on-accent);outline:0}
+.terminal .calls button.selected:focus-visible{outline:3px solid currentColor;outline-offset:-6px}
+.terminal .calls button span{min-width:3rem;font-weight:800}
+.terminal section{gap:.7rem;padding:clamp(1rem,2.5cqw,1.9rem)}
+.terminal pre{background:transparent;padding:0;font-size:1rem}
+.terminal pre:last-child{color:var(--accent);font-weight:700}
+.terminal section>strong{border-top:1px dashed var(--field-border);padding-top:.7rem;text-transform:uppercase;letter-spacing:.06em}
+.apiTape{border-bottom:1px solid var(--field-border);padding-bottom:.8rem}
+.apiTape svg{width:100%}.apiTape>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;color:var(--muted);font:600 .875rem var(--mono)}
+.apiTape .currentOp{color:var(--accent)}
+.bodyframe[data-design="3"] .strip{border-bottom:2px solid currentColor}
+.bodyframe[data-design="3"] .strip .main{min-width:12rem}
+
+/* Printed field journal */
+.journal{max-width:64rem}.journal .byline{border-top:3px double;border-bottom:1px solid;font-size:.875rem;letter-spacing:.05em;text-transform:uppercase}
+.journal h1{font-size:clamp(2.5rem,7.45cqw,5.75rem);line-height:1.02;padding:1.4rem 0 1rem;text-align:center}
+.journal .plate{width:100%;font-family:var(--serif)}
+.journal .paperBody{padding-top:1.25rem;gap:0}
+.paperBody section:first-child{padding-right:2rem}.paperBody section+section{border-left:1px solid var(--field-border);padding-left:2rem}
+.paperBody p{font-size:1.23rem;line-height:1.4}.paperBody p.small{font-size:1rem;color:var(--muted)}
+.paperBody h2{font-size:1.85rem;font-weight:500}
+.paperBody p.guess{font:600 .875rem var(--mono);color:var(--accent)}
+.journal button{border-radius:.2rem}.journal .observations strong{font:600 1rem var(--mono)}.journal .observations small{font-family:var(--serif);font-style:italic;font-size:1.1rem}
+.journal .strip strong{font-size:1.45rem;font-family:var(--serif)}
+.journal .strip{border-bottom:4px double}
+
+/* Keep animation brief, optional, and out of the design picker. */
+@media(prefers-reduced-motion:no-preference){
+ main .diagram .pulseRoute{animation:lookUp 1.3s ease both}
+ main .diagram .locator{transform-box:fill-box;transform-origin:center;animation:locate 1.2s ease-out 2}
+ main .hoverDoc{animation:buoy 1.8s ease-in-out 2}
+ main .landed{animation:land .65s ease-out}
+ main .lesson .active b{animation:checkIn .4s ease-out}
+ main .fileArc{animation:showShare .48s ease-out}
+ main .selectedSignal{transform-origin:50% 50%;animation:scanStep .55s ease-out}
+ main .penRoute{animation:inkLine 1.1s ease-out}
+ @keyframes lookUp{from{stroke-dashoffset:0;opacity:0}20%,75%{opacity:1}to{stroke-dashoffset:-100;opacity:0}}
+ @keyframes locate{from{scale:.9;opacity:1}to{scale:1.35;opacity:0}}
+ @keyframes buoy{50%{transform:translateY(-7px)}}
+ @keyframes land{from{transform:translateY(-9px)}65%{transform:translateY(7px)}}
+ @keyframes checkIn{from{transform:scale(.85)}}
+ @keyframes showShare{from{stroke-dashoffset:100}}
+ @keyframes scanStep{from{transform:scaleY(.15)}}
+ @keyframes inkLine{from{stroke-dashoffset:20}}
+}
+@container(max-width:900px){
+ .lesson li{font-size:.89rem}.lesson li b{width:1.8rem;height:1.8rem}.lesson li{gap:.48rem}
+ .guideHero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:23rem}
+ .guideHero section{gap:1rem;padding:1.45rem}.guideHero .row{gap:.2rem}
+ .apiTape>div{display:none}.fileDetail{padding:1.2rem}.inventory{gap:.85rem}.inventory svg{width:4.9rem}
+ .browserlist{padding:.75rem}.browserlist .row button{padding-inline:.65rem}.paperBody section:first-child{padding-right:1.1rem}.paperBody section+section{padding-left:1.1rem}
+}
+@container(max-width:700px){
+ .lesson li{flex-direction:column;gap:.45rem;font-size:.875rem;text-align:center}.lesson li:not(:last-child)::after{display:none}
+ .lesson ol{padding:1.2rem 0;gap:.25rem}
+ .guideHero{grid-template-columns:minmax(0,1fr);border-radius:1.35rem}.glassArt{grid-row:1;min-height:0;aspect-ratio:2.1}.glassArt div{padding:2.1rem 1.15rem .75rem;font-size:.9rem}
+ .folders,.terminal{grid-template-columns:minmax(0,1fr)}
+ .terminal .calls{grid-template-rows:auto;grid-template-columns:1fr 1fr;border:0;border-bottom:2px solid var(--fg);padding:0}
+ .terminal .calls button{flex-wrap:wrap;padding:.65rem;gap:.25rem}.terminal .calls button:last-child{grid-column:1/-1}
+ .terminal pre{font-size:.91rem}.terminal .calls button span{font-size:.875rem}
+ .paperBody section:first-child{padding:0 0 1.25rem}.paperBody section+section{border-left:0;border-top:1px solid var(--field-border);padding:1.25rem 0 0}
+ .journal .byline{flex-wrap:wrap}.journal .paperBody{grid-template-columns:minmax(0,1fr)}
+ .journal .byline span{font-size:.875rem;letter-spacing:0}
+ .journal .byline button{padding-inline:0}
+ .journal h1{padding-bottom:.8rem}
+ .inventory{gap:1rem}.inventory svg{width:4.15rem}
+ .fileDetail,.browserlist{border:0}
+ .fileDetail{border-top:1px solid var(--line)}
+ .bodyframe[data-design="0"] .intro h1{font-size:clamp(2rem,8.4cqw,3rem)}
+ .bodyframe[data-design="3"] .intro h1{font-size:clamp(2rem,9cqw,3.65rem)}
+}
+@container(max-width:460px){
+ .lesson li:not(.active) span{display:none}.lesson ol{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .lesson li.active span{white-space:nowrap}.lessonHead .tagline,.journal .tagline{max-width:100%}
+ .glassArt{aspect-ratio:1.85}.guideHero .main,.guideHero .flat{width:100%}
+ .guideHero section{padding:1.15rem}.guideHero h1{font-size:2.05rem}
+ .browserlist .row button{padding-inline:.4rem}
+ .filerow{padding:.7rem .45rem;gap:.5rem}.filerow .ic:first-child{width:2rem;height:2rem;padding:.35rem}
+ .bodyframe[data-design="2"] .strip{padding:1rem}
+ .journal .byline{justify-content:space-between}
+ .journal .byline span{font-size:.875rem}
+}
+@media print{.journal .plate{display:none}.journal .paperBody{grid-template-columns:1fr 1fr}.paperBody p{font-size:12pt}.journal .byline{padding:.35rem 0}}
