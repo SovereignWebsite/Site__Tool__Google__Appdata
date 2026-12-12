@@ -113,3 +113,42 @@ test('configuration is checked: scope URLs only, hosts as plain names, a domain 
   assert.throws(() => createSession({ clientId: 'c', hosts: ['*.googleapis.com'] }), /host/);
   assert.throws(() => createSession({ clientId: 'c', domain: '@example.org' }), /domain/);
 });
+
+// v0.5.0, for External clients (any Google account; Dinis 2026-12-12 23:32Z): check the account without a domain.
+const anyAccount = (f) => createSession({ clientId: 'cid', scopes: GMAIL, hosts: ['gmail.googleapis.com'], account: 'verified', env: { gis: f.gis, fetch: f.fetch } });
+
+test('account "verified": any verified Google account, checked before the token is held; no hd hint', async () => {
+  const f = fake({ who: [{ email: 'Someone@Gmail.com', email_verified: true }] });
+  const s = anyAccount(f);
+  assert.deepEqual(await s.signIn(), { scopes: ID, email: 'someone@gmail.com' });
+  assert.equal(f.log.inits[0].hd, undefined);
+  assert.equal(f.log.calls[0].url, USERINFO);
+  assert.equal(s.email(), 'someone@gmail.com');
+  for (const who of [{ email: 'x@gmail.com', email_verified: false }, { email: 'x@gmail.com' }, { email_verified: true }, { email: 'not-an-address', email_verified: true }]) {
+    const g = fake({ who: [who] });
+    const t = anyAccount(g);
+    await assert.rejects(t.signIn(), /could not be verified|not let in/i, JSON.stringify(who));
+    assert.equal(t.isSignedIn(), false);
+    assert.deepEqual(g.log.revoked, ['tok-1']);
+  }
+});
+
+test('a later grant from another account is refused and its token revoked; the held session stays (domain or verified)', async () => {
+  for (const make of [anyAccount, (f) => gmail(f)]) {
+    const f = fake({ who: [{ email: 'one@example.org', email_verified: true }, { email: 'two@example.org', email_verified: true }] });
+    const s = make(f);
+    await s.signIn();
+    await assert.rejects(s.grant(['send']), /signed in as one@example\.org/);
+    assert.deepEqual(f.log.revoked, ['tok-2']);
+    assert.equal(s.isSignedIn(), true); assert.equal(s.email(), 'one@example.org'); assert.equal(s.has('send'), false);
+    await s.signOut();
+    const g = fake({ who: [{ email: 'two@example.org', email_verified: true }] });
+    const t = make(g);
+    await t.signIn();
+    assert.equal(t.email(), 'two@example.org', 'after sign-out another account may sign in');
+  }
+});
+
+test('account must be "verified" or left out', () => {
+  assert.throws(() => createSession({ clientId: 'cid', account: 'any' }), /account/);
+});

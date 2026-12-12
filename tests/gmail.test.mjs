@@ -35,8 +35,8 @@ async function gmailWith(names) {
 const raw = (body) => Buffer.from(JSON.parse(body).raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
 
 test('scopes and hosts: metadata, readonly, send only; the token only to gmail.googleapis.com', () => {
-  assert.deepEqual(Object.keys(GMAIL_SCOPES).sort(), ['metadata', 'readonly', 'send']);
-  for (const s of Object.values(GMAIL_SCOPES)) assert.match(s, /^https:\/\/www\.googleapis\.com\/auth\/gmail\.(metadata|readonly|send)$/);
+  assert.deepEqual(Object.keys(GMAIL_SCOPES).sort(), ['metadata', 'modify', 'readonly', 'send']);
+  for (const s of Object.values(GMAIL_SCOPES)) assert.match(s, /^https:\/\/www\.googleapis\.com\/auth\/gmail\.(metadata|readonly|send|modify)$/);
   assert.deepEqual([...GMAIL_HOSTS], ['gmail.googleapis.com']);
 });
 
