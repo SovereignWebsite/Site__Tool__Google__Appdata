@@ -120,3 +120,16 @@ test('Admin design pack routes use the authored palette, sample-free exports and
   assert.doesNotMatch(ui('JSON.stringify(packData('+i+'))'),/"answers":|"files":|"events":/)
  }
 })
+
+test('Design packs escape every brief, name, rule and token before they reach HTML',()=>{
+ const ui=page('?pack=1')
+ ui("const mark=v=>typeof v==='string'?'<x-s>'+v:Array.isArray(v)?v.map(mark):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,mark(x)])):v;"+
+  "briefs.forEach(b=>{const m=mark(b);for(const k of Object.keys(b))if(k!=='references')b[k]=m[k]});"+
+  "concepts.forEach(c=>{c[0]='<x-s>'+c[0]});sharedRules.forEach(r=>{r[0]='<x-s>'+r[0];r[1]='<x-s>'+r[1]})")
+ for(let i=0;i<5;i++){
+  ui('openPack('+i+')')
+  const html=ui('root.innerHTML')
+  assert.doesNotMatch(html,/<x-s>/,'raw markup in pack '+(i+1))
+  assert.match(html,/&lt;x-s&gt;/)
+ }
+})
