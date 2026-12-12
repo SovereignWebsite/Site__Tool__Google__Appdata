@@ -1,3 +1,12 @@
+# v0.3.0 (12 Dec 2026)
+
+Minor release, by cl-1.google.dev@dinis (G26). v0.1.x and v0.2.0 stay published unchanged.
+
+- gmail.mjs: `createGmail(session)` with `labels()`, `list({ labelIds, q, max, page })`, `get(id, { full })`, `send({ to, cc, subject, text })` and `reply(original, text)`, on a session made with `createSession({ scopes: GMAIL_SCOPES, hosts: GMAIL_HOSTS, domain })`.
+- Metadata first: labels, lists and headers need gmail.metadata (or readonly). Search and whole-message reads need gmail.readonly, a restricted scope asked for only by an explicit grant. Sending needs gmail.send. Each call checks its permission before any request.
+- Plain-text messages only. A line break in any header value is refused, so caller text cannot add a header (no Bcc injection); addresses are checked, at most 50 per field; a non-ASCII subject is RFC 2047 encoded. A reply keeps the thread and sets In-Reply-To and References.
+- Tested against a fake Gmail only: no Gmail client exists for this site yet (the Gmail tool's own client is G8, on RiskMandate's Internal project).
+
 # v0.2.0 (12 Dec 2026)
 
 Minor release, by cl-1.google.dev@dinis (G24). v0.1.x stays published unchanged; existing callers keep the same behaviour by default.
