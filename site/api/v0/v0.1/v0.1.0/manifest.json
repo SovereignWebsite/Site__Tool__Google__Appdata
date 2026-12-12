@@ -1,0 +1,59 @@
+{
+ "version": "v0.1.0",
+ "files": [
+  {
+   "path": "README.md",
+   "size": 3172,
+   "sha256": "663083c2ed2fe2f7052dfd4607aeb471399f889ca949b3b648e9c19c17507a7e",
+   "integrity": "sha384-bz0ri4ADuVg+LKxpI233vnpW7Mzrcht+SJbSgTK+bPWi9yUOc8FUFEF5rLFqMq1Z"
+  },
+  {
+   "path": "appdata.mjs",
+   "size": 3079,
+   "sha256": "39efcb4cd0aa03add38d8286060cba4578fd5cc29e3ebb45ae3af68c7316090a",
+   "integrity": "sha384-z0rrYMrfDgHAFbpqiVGX/m9gHRgH/lSXUsjkiATZMW91taBbxrsnGzg4dQzjPCQY"
+  },
+  {
+   "path": "errors.mjs",
+   "size": 697,
+   "sha256": "0248f58791671ae17d3bad72caa402b50cf57b4749fa52d65da44817eb74eb51",
+   "integrity": "sha384-RcNpMTKajxMUd4rVzCfHbDAZLNXf8I8tfOihLUNc0FUcKgJ3z2dP55lx1LMrn6OZ"
+  },
+  {
+   "path": "index.mjs",
+   "size": 526,
+   "sha256": "70c52e239b615a9b521ebf1f7a2880e39ab8da8a9194024e0e7b2ae076400d91",
+   "integrity": "sha384-kKi6nUWxu6U1EfykkMgTdz+q1IPixwvLHbJa7C2n0nFWok4sWb2GmD9UHiRt46ky"
+  },
+  {
+   "path": "keystore.mjs",
+   "size": 7059,
+   "sha256": "013c98889205ac857911fb8e95d01c018198bc90a90186cb0ac6b3bb19cdccc9",
+   "integrity": "sha384-x7EOczmM3FhcsCTwYDeULXI4IWl9Ny6gPIxbhIT8j+Im1rL7//qdPRuX2TziUsTD"
+  },
+  {
+   "path": "notes/release.md",
+   "size": 781,
+   "sha256": "e1a1764b2085b577b0d6e6fa5f3ca0ddef1652ef149f99ab372741db757d65f4",
+   "integrity": "sha384-kRAGgUYqyHypM9e3HUsXKvMItU5rv+CEKWZJ2PNUqmSaO5dxjfon7sEKsAJDEUfb"
+  },
+  {
+   "path": "notes/security.md",
+   "size": 2131,
+   "sha256": "b6f07e9263e7ee01a4e2ba8af579fb47f0661d6f55378033ca2152cbb80174cb",
+   "integrity": "sha384-YCOX1ACbuEJXJFjAG8dK6JIIJiGLjM6kXAopSJvOusUYrs5UIkhSXzJVdX/82mXZ"
+  },
+  {
+   "path": "sheets.mjs",
+   "size": 4920,
+   "sha256": "1e57d662e4f2f552ae0c3284ddfc6c181a1ac5de28a6f5d106ede583357ec27f",
+   "integrity": "sha384-UigYtZL4gTuXa8+Vnk3Y9Wj2dTN48LNh7RSEz/0baJhNTwS8TfcEA/DmuMzsr/dx"
+  },
+  {
+   "path": "token.mjs",
+   "size": 4838,
+   "sha256": "a489018768713d0a7ba0c2e803be8abbc96dd2ad219c672f63fc5e0a60be2d25",
+   "integrity": "sha384-lqfOlX/pVDvEGX66uEihmBIrGz6xtG48IMigSblRX7UGMEVD2cK0xpTGjugeF4d6"
+  }
+ ]
+}
