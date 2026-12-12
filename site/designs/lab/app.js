@@ -32,7 +32,7 @@ function finding(s){
  return s.stage?'Probe created. Its contents have not been read.':'No files created in this run.'
 }
 const pill=(s)=>`<div class="tagline"><span class="dot"></span><strong>Simulation</strong> / Google Drive · No account needed</div>`
-const planBar=s=>`<div class="progress" aria-label="Step ${Math.min(5,s.stage+1)} of 5">${steps.map((x,i)=>'<span class="'+(s.stage>=i?'filled':'')+'"></span>').join('')}</div>`
+const planBar=s=>`<div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${Math.min(5,s.stage+1)}" aria-label="Step ${Math.min(5,s.stage+1)} of 5">${steps.map((x,i)=>'<span class="'+(s.stage>=i?'filled':'')+'"></span>').join('')}</div>`
 function cta(s){return B('next',task(s)[2]+ic('arrow'),'main','data-rev="'+s.revision+'"')}
 function stepCard(s){
  const [headline,detail]=task(s)
