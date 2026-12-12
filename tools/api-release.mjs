@@ -46,8 +46,9 @@ if (cmd === 'cut') {
 } else if (cmd === 'check') {
   const bad = []; const vs = released();
   for (const v of vs) {
-    const dir = folder(v), m = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')), now = manifest(dir, v);
-    if (JSON.stringify(m.files) !== JSON.stringify(now.files)) bad.push(`${v}: published files changed (manifest no longer matches)`);
+    const dir = folder(v), now = manifest(dir, v);
+    // The whole manifest file, byte for byte, so nothing can be added to it or hide in it (same class as semgrep CH-1 on Chat).
+    if (readFileSync(join(dir, 'manifest.json'), 'utf8') !== JSON.stringify(now, null, 1) + '\n') bad.push(`${v}: manifest.json differs from the one recomputed (a published file moved, or the manifest holds anything else)`);
     if (version(dir) !== v) bad.push(`${v}: its index.mjs VERSION is ${version(dir)}`);
   }
   if (vs.length) {
