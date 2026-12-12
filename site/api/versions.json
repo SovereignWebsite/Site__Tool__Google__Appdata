@@ -1,7 +1,12 @@
 {
- "latest": "v0.1.0",
+ "latest": "v0.1.1",
  "latest_path": "/api/latest/",
  "versions": [
+  {
+   "version": "v0.1.1",
+   "path": "/api/v0/v0.1/v0.1.1/",
+   "manifest": "/api/v0/v0.1/v0.1.1/manifest.json"
+  },
   {
    "version": "v0.1.0",
    "path": "/api/v0/v0.1/v0.1.0/",

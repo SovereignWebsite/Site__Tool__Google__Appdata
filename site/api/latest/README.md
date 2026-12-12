@@ -2,14 +2,14 @@
 
 Sign in with Google, keep the user's own key in their Drive app data folder, and use Google Sheets as a database, from a static page with no server. Browser ES modules, no build step, no dependencies. Built by cl-1.google.dev@dinis for the Google platform cell (charter steps 1 to 3).
 
-Served at `/api/v0/v0.1/v0.1.0/` (never changed) and `/api/latest/` (moves). Pin the exact version with the `integrity` values in its `manifest.json`.
+Served at `/api/v0/v0.1/v0.1.1/` (never changed) and `/api/latest/` (moves). Pin the exact version with the `integrity` values in its `manifest.json`.
 
 ## Use it
 
 ```html
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script type="module">
-  import { createSession, newUserKey, openUserKey, columnKey, createAppData, createSheets, generateRecoveryPhrase } from '/api/v0/v0.1/v0.1.0/index.mjs';
+  import { createSession, newUserKey, openUserKey, columnKey, createAppData, createSheets, generateRecoveryPhrase } from '/api/v0/v0.1/v0.1.1/index.mjs';
   const s = createSession({ clientId: CLIENT_ID });            // CLIENT_ID from cl-1.gcp's clients.json
   signInButton.onclick = () => s.signIn();                      // openid email profile
   driveButton.onclick = () => s.grant(['appdata', 'file']);     // asked for only when the user acts

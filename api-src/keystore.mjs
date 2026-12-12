@@ -8,6 +8,8 @@ const subtle = () => globalThis.crypto.subtle;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 export const PBKDF2_ITERATIONS = 600000; // OWASP Password Storage Cheat Sheet, PBKDF2-HMAC-SHA256
+// Bounds on a cost read back from a stored blob: below is cheap to guess, above hangs the page (finding AD-1).
+export const PBKDF2_MIN = 600000, PBKDF2_MAX = 2000000;
 const CURVE = { name: 'ECDH', namedCurve: 'P-256' };
 const AAD = (kind) => enc.encode(`sw-google-keystore/v1/${kind}`);
 
@@ -53,6 +55,11 @@ async function wrapOne(privateKey, wrapper) {
 }
 
 async function unwrapOne(entry, wrapper) {
+  const want = entry.kind === 'phrase' ? 'PBKDF2-SHA256' : 'HKDF-SHA256';
+  if (entry.kdf !== want) throw new GoogleApiError(0, `key derivation not supported: ${entry.kdf}`);
+  if (entry.kind === 'phrase' && !(Number.isInteger(entry.iterations) && entry.iterations >= PBKDF2_MIN && entry.iterations <= PBKDF2_MAX)) {
+    throw new GoogleApiError(0, `PBKDF2 iteration count out of bounds (${PBKDF2_MIN} to ${PBKDF2_MAX})`);
+  }
   const wk = await wrappingKey(wrapper, { salt: unb64(entry.salt), iterations: entry.iterations });
   try {
     return await subtle().unwrapKey('pkcs8', unb64(entry.wrapped), wk, { name: 'AES-GCM', iv: unb64(entry.iv), additionalData: AAD(entry.kind) }, CURVE, false, ['deriveBits']);

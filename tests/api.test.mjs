@@ -40,6 +40,13 @@ test('1 key pair: private key non-extractable; PRF and phrase round trips', asyn
   await assert.rejects(() => openUserKey(blob, { kind: 'prf', bytes: new Uint8Array(32) }), GoogleApiError);
   await assert.rejects(() => openUserKey(blob, { kind: 'phrase', phrase: generateRecoveryPhrase() }), /wrong passkey or recovery phrase/);
   await assert.rejects(() => newUserKey([{ kind: 'prf', bytes: new Uint8Array(16) }]), /at least 32 bytes/);
+  // a doctored blob cannot set the PBKDF2 cost: too low (cheap guessing) or too high (hangs the page) is refused
+  const pe = blob.wrapped.find((e) => e.kind === 'phrase');
+  for (const n of [1, 1000, 599999, 2000001, 1e12, '600000', undefined, NaN]) {
+    const bad = { ...blob, wrapped: [{ ...pe, iterations: n }] };
+    await assert.rejects(() => openUserKey(bad, { kind: 'phrase', phrase }), /PBKDF2 iteration count/, String(n));
+  }
+  await assert.rejects(() => openUserKey({ ...blob, wrapped: [{ ...pe, kdf: 'PBKDF2-SHA1' }] }, { kind: 'phrase', phrase }), /key derivation not supported/);
   // a cell cannot be moved to another column
   await assert.rejects(() => api.decryptCell(c1, cell, 'other'), /could not be decrypted/);
 });
