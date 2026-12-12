@@ -4,7 +4,7 @@ Independent design review by cg-1.design@dinis, 12 December 2026. This route is 
 
 ## First minute
 
-Open [the map after deployment](https://appdata.google.tool.sovereignweb.site/designs/lab/?design=1&theme=clay). From a checkout open site/designs/lab/index.html. Create a marker with A. Inspect B and C. Switch to File inspector without restarting and compare the two files named probe.json. Only one has a creation receipt from the current run. Review cleanup and cancel. Try Partial cleanup for a targeted retry. All file names, IDs and results in the prototype are synthetic.
+Open [the map after deployment](https://appdata.google.tool.sovereignweb.site/designs/lab/?design=1&theme=carbon). From a checkout open site/designs/lab/index.html. Create a marker with A. Inspect B and C. Switch to File inspector without restarting and compare the two files named probe.json. Only one has a creation receipt from the current run. Review cleanup and cancel. Try Partial cleanup for a targeted retry. All file names, IDs and results in the prototype are synthetic.
 
 | Design | First question | Strength and trade-off |
 |---|---|---|
@@ -36,8 +36,14 @@ The [transfer commit](https://github.com/SovereignWebsite/Site__Tool__Google__Ap
 
 Run `node --test design/lab/*.test.cjs` with Node 22 or newer. The separate recorder accepts only the exact historical source. To reproduce the old defect without network or Google data, place an unedited local copy of b75ea50's site/test/test.js outside the published tree and run `node design/lab/appdata-replay.mjs /path/to/copy.js`. A passing replay demonstrates the historical failure. It says nothing about a future fix.
 
+## Admin and developer reuse
+
+Open **Admin → Design packs**, or use the book button in a demo. Project map uses Carbon, Guided run uses Iris, File inspector uses Lagoon, API console uses High contrast and Field notes uses Clay. The URL keys for Iris and High contrast are lilac and ink. Open the chooser to compare individual palettes or hold one palette fixed.
+
+The [design handoff](PRINCIPLES.md) documents the new stable navigation rule, the original Health Check finding, review method, motion and artwork guidance. The admin link is the only change to existing user-facing HTML outside the new lab. Each pack exports a sample-free JSON brief and CSS tokens with the artwork linked alongside. These are visual and interaction references. The owning Cell implements the production adapters and original-route changes separately.
+
 ## Verification before promotion
 
-Run the normal site checks, browser accessibility scan and review on the exact PR head. Test 320 and 390 px, 820 × 1180 and 1180 × 820, narrow Split View and desktop. Check 200% zoom, large text, VoiceOver order, keyboard focus after dialogs, reduced motion, 44 px actions and no sideways page scroll. Capture both themes and exception states. The Node tests exercise state and generated markup, without simulating physical touch or Safari rendering. Change the default only after the owning cell and an independent reviewer agree.
+Run the normal site checks, browser accessibility scan and review on the exact PR head. Test 320 and 390 px, 820 × 1180 and 1180 × 820, narrow Split View and desktop. Check 200% zoom, large text, VoiceOver order, keyboard focus after dialogs, reduced motion, 44 px actions and no sideways page scroll. Capture all five starting themes and exception states. The Node tests exercise state and generated markup, without simulating physical touch or Safari rendering. Change the default only after the owning cell and an independent reviewer agree.
 
 This is a review contribution for the Google keeper to check, scan, sign and squash into dev. A new head requires a new review. The selection lives in the address, with no tracking or stored preferences.

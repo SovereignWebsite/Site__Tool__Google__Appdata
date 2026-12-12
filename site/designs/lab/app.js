@@ -1,5 +1,5 @@
 
-const product='App data lab',initialTheme='clay',repository='Site__Tool__Google__Appdata'
+const product='App data lab',initialTheme='carbon',repository='Site__Tool__Google__Appdata'
 const disclaimer='Simulated data only. Independent of Google.'
 const parts=['Full Google Drive tool','Project map component','File inspector','Cleanup review and receipt','API integration for another service']
 const concepts=[['Project map','Follow one file across two projects.'],['Guided run','Take one decision at a time.'],['File inspector','Start from the files and their owners.'],['API console','Inspect each request and its result.'],['Field notes','Record a prediction and print the evidence.']]
@@ -36,7 +36,7 @@ const planBar=s=>`<div class="progress" aria-label="Step ${Math.min(5,s.stage+1)
 function cta(s){return B('next',task(s)[2]+ic('arrow'),'main','data-rev="'+s.revision+'"')}
 function stepCard(s){
  const [headline,detail]=task(s)
- return `<section class="stepbox pad"><div class="stack tight"><div class="between kicker"><span>${s.stage===6?'Complete':'Step '+String(Math.min(5,s.stage+1)).padStart(2,'0')+' / 05'}</span><span class="mono">${s.id}</span></div>${planBar(s)}</div><div class="stack tight"><h2>${headline}</h2><p>${detail}</p></div><div class="stack tight">${cta(s)}${B('method',ic('code')+' See the API','method')}</div></section>`
+ return `<section class="stepbox pad"><div class="stack tight"><div class="between kicker"><span>${s.stage===6?'Complete':'Step '+String(Math.min(5,s.stage+1)).padStart(2,'0')+' / 05'}</span><span class="mono">${esc(s.id)}</span></div>${planBar(s)}</div><div class="stack tight"><h2>${headline}</h2><p>${detail}</p></div><div class="stack tight">${cta(s)}${B('method',ic('code')+' See the API','method')}</div></section>`
 }
 function recordBar(s){
  return `<section class="rbar between"><div class="row">${ic('book')}<div><strong>${s.stage===6?'Run receipt':'Run record'}</strong><p class="small">${finding(s)} ${s.quota!==null?storage(s)+'.':''}</p></div></div><div class="row">${B('log','View log ('+s.events.length+')','line') }${s.pending&&s.stage<4?B('review','Review cleanup','flat'):''}</div></section>`
@@ -44,21 +44,60 @@ function recordBar(s){
 function matrix(s){
  return `<div class="observations">${[['Client A',s.stage?s.stage===6?'Cleaned up':'Probe created':'Ready'],['Client B',outcome(s.seenB)],['Client C',outcome(s.seenC)],['Storage',storage(s)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')}</div>`
 }
+
+// A two-colour inventory, split by the source of the creation receipt.
+function inventory(s) {
+ const pct=100*s.pending/s.files.length
+ return `<div class="inventory"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="43" fill="none" stroke="var(--other)" stroke-width="10"/><circle class="fileArc" cx="52" cy="52" r="43" fill="none" stroke="var(--accent)" stroke-width="10" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 52 52)"/><text x="52" y="63" font-size="31" font-weight="700" fill="currentColor" text-anchor="middle">${s.files.length}</text></svg><div><strong>Folder inventory</strong><span><i></i>${s.pending} from this run</span><span><i></i>2 protected</span></div></div>`
+}
+
+// The tape encodes steps, never fabricated timing, throughput or usage.
+function apiTape(s,selected){
+ const done=[s.stage>0,s.seenB!==null,s.seenC!==null,s.quota!==null,s.stage===6]
+ return `<div class="apiTape"><svg viewBox="0 0 720 74" aria-hidden="true">${done.map((isDone,i)=>{
+  const col=i===selected?'var(--accent)':isDone?'var(--other)':'var(--muted)'
+  const teeth=Array.from({length:28},(_,j)=>{
+   const h=isDone?22+((j*19+i*7)%37):i===selected?15+Math.round(43*Math.sin(Math.PI*j/28)**2):j%7===0?19:8
+   return '<rect x="'+j*5+'" y="'+(37-h/2)+'" width="3.2" height="'+h+'"/>'
+  }).join('')
+  return `<g transform="translate(${i*144+2} 0)" fill="${col}" class="${i===selected?'selectedSignal':''}">${teeth}</g>`
+ }).join('')}</svg><div>${['WRITE','SAME','CONTROL','QUOTA','CLOSE'].map((item,i)=>'<span class="'+(i===selected?'currentOp':'')+'">'+item+(done[i]?' ✓':'')+'</span>').join('')}</div></div>`
+}
+
+// A print-inspired section divider. The three pins mirror the actual clients.
+function fieldPlate(s){
+ const lines=Array.from({length:41},(_,i)=>{
+  const y=18+i*2.4
+  return `<path d="M-10 ${y+9} Q92 ${y-22} 175 ${y+8} T352 ${y+6} Q440 ${y-23} 524 ${y+5} T695 ${y+1} T881 ${y+12} T1020 ${y+4}" opacity="${.78-.012*i}"/>`
+ }).join('')
+ return `<svg class="plate" viewBox="0 0 990 116" aria-hidden="true"><g stroke="var(--accent)" stroke-width=".9" fill="none">${lines}</g><g fill="var(--surface)" stroke="var(--fg)" stroke-width="1.5"><path class="penRoute" pathLength="100" fill="none" stroke-dasharray="2 2" d="M197 52Q349 -14 475 51T793 54"/>${[197,475,793].map((x,i)=>`<circle cx="${x}" cy="53" r="24" fill="${[s.stage>0,s.seenB,s.seenC][i]?'var(--fg)':'var(--surface)'}"/><text x="${x}" y="62" font-style="italic" font-size="27" text-anchor="middle" fill="${[s.stage>0,s.seenB,s.seenC][i]?'var(--bg)':'var(--fg)'}" stroke="none">${'ABC'[i]}</text>`).join('')}</g></svg>`
+}
+
 function view(i,preview=false){
  const s=run.snapshot(), [title,desc]=task(s)
  const controls=B('scenario',ic('options')+' '+(s.scenario==='shared'?'Scenarios':{isolated:'Separate',denied:'Mismatch',control:'Control',delay:'Delayed',partial:'Partial'}[s.scenario])+' '+ic('down'),'line')
  const intro=(heading,sub='')=>`<div class="intro"><div>${pill(s)}<h1>${heading}</h1>${sub?'<p>'+sub+'</p>':''}</div>${controls}</div>`
  const tail=recordBar(s)
  switch(i){
- case 0:return intro('Who can see <em>this file?</em>','Test whether apps in the same Google Cloud project can find each other’s hidden data.')+`<div class="card mapframe"><div class="maparea"><div class="between maphead"><strong>Project map</strong><span class="hint">${s.pending} in this run · 2 protected</span></div><div class="diagram">${projectMap(s,theme,'d'+(++unique))}${['A','B','C'].map((v,j)=>B('client-'+j,'<span class="sr">Inspect client '+v+'</span>','hit n'+j)).join('')}</div><div class="mapkey small">A + B · Project 01 &nbsp; / &nbsp; C · Project 02</div><div class="legend">${[s.stage===6?'Closed':'Writer',outcome(s.seenB),outcome(s.seenC)].map((v,j)=>B('client-'+j,'<b>'+['A','B','C'][j]+'</b> '+v,'legendItem')).join('')}</div></div>${stepCard(s)}</div>`+tail
- case 1:return `<div class="between">${pill(s)}${controls}</div><div class="lesson"><ol>${steps.map((v,j)=>'<li class="'+(Math.min(s.stage,4)===j?'active':'')+'"><b>'+([s.stage>0,s.seenB!==null,s.seenC!==null,s.quota!==null,s.stage===6][j]?'✓':s.stage>j?'·':j+1)+'</b>'+v+'</li>').join('')}</ol><section class="stack"><span class="kicker">Guided run · ${s.stage===6?'Finished':Math.min(s.stage+1,5)+' of 5'}</span><h1>${title}</h1><p>${desc}</p><div class="row">${cta(s)}${B('why','Why this step?','flat')}</div></section><div class="bigstep" aria-hidden="true">${['A','B','C','+1',String(s.pending),'01','✓'][s.stage]}</div></div>`+tail
+ case 0:return intro('Who can see <em>this file?</em>','Follow one hidden file across three clients and two Google Cloud projects.')+`<div class="card mapframe"><div class="maparea"><div class="between maphead"><strong>Project map</strong><span class="hint">${s.pending} in this run · 2 protected</span></div><div class="diagram">${projectMap(s,theme,'d'+(++unique))}${['A','B','C'].map((v,j)=>B('client-'+j,'<span class="sr">Inspect client '+v+'</span>','hit n'+j)).join('')}</div><div class="mapkey small">A + B · Project 01 &nbsp; / &nbsp; C · Project 02</div><div class="legend">${[s.stage===6?'Closed':'Writer',outcome(s.seenB),outcome(s.seenC)].map((v,j)=>B('client-'+j,'<b>'+['A','B','C'][j]+'</b> '+v,'legendItem')).join('')}</div></div>${stepCard(s)}</div>`+tail
+ case 1:{
+   const done=[s.stage>0,s.seenB!==null,s.seenC!==null,s.quota!==null&&s.stage!==3,s.stage===6]
+   const state=['A · Writer','B · Same project','C · Other project','A · Storage','File review','File review','Run closed'][s.stage]
+   return `<div class="between lessonHead">${pill(s)}${controls}</div>
+   <div class="lesson">
+    <ol>${['Create file','Check B','Check C','Storage','Cleanup'].map((v,j)=>'<li class="'+(s.stage<6&&Math.min(s.stage,4)===j?'active':'')+'"><b>'+(done[j]?'✓':s.stage>j?'·':j+1)+'</b><span>'+v+'</span></li>').join('')}</ol>
+    <div class="guideHero">
+     <section class="stack"><span class="kicker">Guided run · ${s.stage===6?'Finished':Math.min(s.stage+1,5)+' of 5'}</span><h1>${title}</h1><p>${desc}</p><div class="row">${cta(s)}${B('why','Why this step?','flat')}</div></section>
+     <div class="glassArt"><img src="glass.webp" alt="" width="1672" height="941"><div><b>${state}</b><span>${esc(s.id)}</span></div></div>
+    </div>
+   </div>`+tail}
  case 2:{
   const rows=s.files.filter(f=>!tab||f.owned===(tab===1)),f=rows.find(f=>f.id===fileId)||rows.at(-1)
-  return intro('Inside the hidden folder')+`<div class="card folders"><div class="browserlist"><div class="row">${['All files','This run','Protected'].map((v,k)=>B('tab-'+k,v,k===tab?'selected':'','aria-pressed="'+(tab===k)+'"')).join('')}</div>${rows.map(r=>B('file-'+esc(r.id),ic('doc')+'<span>'+esc(r.name)+'<small>'+esc(r.role)+' · '+esc(r.id)+'</small></span>'+(r.owned?ic('tick'):ic('lock')),'filerow '+(f===r?'selected':''),'aria-pressed="'+(f===r)+'"')).join('')||'<p class="pad">No files in this view.</p>'}</div><section class="pad stack">${f?`<div class="kicker">${f.owned?'This run':'Protected'}</div><h2>${esc(f.name)}</h2><pre>${esc(JSON.stringify({id:f.id,size:f.size,run:f.run},null,2))}</pre><p class="small">${f.owned?'A creation receipt ties this ID to the run.':'Created outside this run. A matching filename never authorises removal.'}</p>`:'<h2>Choose another filter</h2>'}</section></div><section class="between strip"><div><h2>${title}</h2><p class="small">${desc}</p></div>${cta(s)}</section>`+tail}
+  return intro('File inspector','Compare file IDs and see what belongs to this run.')+`<div class="card folders"><div class="browserlist"><div class="row">${['All files','This run','Protected'].map((v,k)=>B('tab-'+k,v,k===tab?'selected':'','aria-pressed="'+(tab===k)+'"')).join('')}</div>${rows.map(r=>B('file-'+esc(r.id),ic('doc')+'<span>'+esc(r.name)+'<small>'+esc(r.role)+' · '+esc(r.id)+'</small></span>'+(r.owned?ic('tick'):ic('lock')),'filerow '+(f===r?'selected':''),'aria-pressed="'+(f===r)+'"')).join('')||'<p class="pad">No files in this view.</p>'}</div><section class="fileDetail pad stack">${inventory(s)}${f?`<div class="kicker">${f.owned?'This run':'Protected'}</div><h2>${esc(f.name)}</h2><dl class="attributes"><div><dt>File ID</dt><dd>${esc(f.id)}</dd></div><div><dt>Size</dt><dd>${esc(f.size)}</dd></div><div><dt>Source</dt><dd>${esc(f.run)}</dd></div></dl><p class="small">${f.owned?'A creation receipt ties this ID to the run.':'Created outside this run. A matching filename never authorises removal.'}</p>`:'<h2>Choose another filter</h2>'}</section></div><section class="between strip"><div><h2>${title}</h2><p class="small">${desc}</p></div>${cta(s)}</section>`+tail}
  case 3:{
   const n=inspectStep<0?Math.min(s.stage,4):inspectStep
-  return intro('Request console')+`<div class="terminal card"><div class="stack tight calls">${steps.map((t,j)=>B('op-'+j,'<span class="mono">'+['POST','GET','GET',s.stage===3&&s.quota===0?'GET':'MULTI','PLAN'][j]+'</span>'+t,n===j?'selected':'','aria-pressed="'+(n===j)+'"')).join('')}</div><section class="stack pad"><div class="between"><strong class="mono">SIMULATED / ${resources[n]}</strong>${B('method','API notes '+ic('ext'))}</div><pre>${esc(request(s,n))}</pre><strong class="mono">Observation</strong><pre>${esc(reply(s,n))}</pre></section></div><div class="between strip"><div><h2>${title}</h2><p class="small">${desc}</p></div>${cta(s)}</div>`+tail}
- case 4:return `<article class="journal"><div class="between">${pill(s)}${controls}</div><div class="byline"><span>Experimental record · ${esc(s.id)}</span>${B('print','Print record '+ic('export'),'noprint')}</div><h1>Field notes on <em>app data</em></h1><div class="paperBody"><section class="stack"><h2>Does a project set the boundary?</h2><p>Client A creates a probe. Client B shares its project. C belongs to another one.</p><div class="row noprint">${['B only','Neither','Both'].map((t,j)=>B('guess-'+j,t,t===prediction?'selected':'line','aria-pressed="'+(t===prediction)+'"')).join('')}</div><p>Prediction · ${prediction||'Undecided'}</p><p>${finding(s)}</p></section><section class="stack"><h2>Observations</h2>${matrix(s)}<p class="small">Simulated. Visibility never proves content access. Usage changes may have other causes.</p></section></div><div class="between strip noprint"><div><strong>${title}</strong><div class="small">${desc}</div></div>${cta(s)}</div></article>`+tail
+  return intro('Request console')+`<div class="terminal card"><div class="stack tight calls">${steps.map((t,j)=>B('op-'+j,'<span class="mono">'+['POST','GET','GET',s.stage===3&&s.quota===0?'GET':'MULTI','PLAN'][j]+'</span>'+t,n===j?'selected':'','aria-pressed="'+(n===j)+'"')).join('')}</div><section class="stack pad">${apiTape(s,n)}<div class="between"><strong class="mono">SIMULATED / ${resources[n]}</strong>${B('method','API notes '+ic('ext'))}</div><pre>${esc(request(s,n))}</pre><strong class="mono">Observation</strong><pre>${esc(reply(s,n))}</pre></section></div><div class="between strip"><div><h2>${title}</h2><p class="small">${desc}</p></div>${cta(s)}</div>`+tail}
+ case 4:return `<article class="journal"><div class="between">${pill(s)}${controls}</div><div class="byline"><span>Experimental record · ${esc(s.id)}</span>${B('print','Print record '+ic('export'),'noprint')}</div><h1>Field notes on <em>app data</em></h1>${fieldPlate(s)}<div class="paperBody"><section class="stack"><h2>Does a project set the boundary?</h2><p>Client A creates a probe. Client B shares its project. C belongs to another one.</p><div class="row noprint">${['B only','Neither','Both'].map((t,j)=>B('guess-'+j,t,t===prediction?'selected':'line','aria-pressed="'+(t===prediction)+'"')).join('')}</div><p class="guess">Prediction · ${prediction||'Undecided'}</p><p>${finding(s)}</p></section><section class="stack"><h2>Observations</h2>${matrix(s)}<p class="small">Simulated. Visibility never proves content access. Usage changes may have other causes.</p></section></div><div class="between strip noprint"><div><strong>${title}</strong><div class="small">${desc}</div></div>${cta(s)}</div></article>`+tail
  }
 }
 function request(s,n){
@@ -93,7 +132,7 @@ function act(a,el){
  if(a==='method'||a==='why'){const n=design===3&&inspectStep>=0?inspectStep:Math.min(s.stage,4)
  return box(steps[n],`<p>${['A creation receipt proves which file belongs to this run. A name alone cannot.','B checks visibility inside project 01. Matching the ID says nothing about reading file contents.','C is a negative control. Finding the ID here makes the comparison inconclusive.','Usage can lag or change for other reasons. Recheck the reading without creating another file.','Only this run’s creation receipts are eligible. No listing is used to plan cleanup.'][n]}</p><pre>${esc(request(s,n))}</pre><p class="small">Illustrative operation. Nothing is sent.</p>${B('fork','Explore the module '+ic('arrow'),'line')}`)}
  if(a.startsWith('client-')){let n=+a.slice(7);return box('Client '+['A','B','C'][n],`<h3>Project 0${n===2?2:1}</h3><p>${['The writer. A creates one small marker file and, optionally, a storage sample.','Same project as A, different OAuth client. B checks for the exact ID.','Different project. C checks whether the marker crosses the expected boundary.'][n]}</p><pre>${reply(s,n)}</pre>`)}
- if(a==='log')return box('Run '+s.id+' · Simulation',matrix(s)+`<p>${finding(s)}</p><ol class="small">${s.events.map(e=>'<li>'+e+'</li>').join('')||'<li>Waiting for the first step.</li>'}</ol><p class="hint">Only metadata was checked. A usage change does not establish its cause.</p>${B('receipt','Save JSON receipt '+ic('export'),'line')}`)
+ if(a==='log')return box('Run '+esc(s.id)+' · Simulation',matrix(s)+`<p>${finding(s)}</p><ol class="small">${s.events.map(e=>'<li>'+esc(e)+'</li>').join('')||'<li>Waiting for the first step.</li>'}</ol><p class="hint">Only metadata was checked. A usage change does not establish its cause.</p>${B('receipt','Save JSON receipt '+ic('export'),'line')}`)
  if(a==='receipt')return download(s.id+'.json',JSON.stringify({simulation:true,run:s.id,scenario:s.scenario,finding:finding(s),events:s.events,remaining:run.plan().files.map(f=>f.id)},null,2),'application/json')
  if(a==='print')return window.print()
  if(a.startsWith('op-'))inspectStep=+a.slice(3)

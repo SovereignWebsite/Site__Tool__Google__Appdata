@@ -10,7 +10,7 @@ const {join} = require('node:path')
 const read = file=>fs.readFileSync(join(__dirname,'../../site/designs/lab',file),'utf8')
 const health=fs.existsSync(join(__dirname,'../../site/designs/lab','health.js'))
 const list=health?['health-data.js','garden.js','health.js']:['run.js','map.js','app.js']
-const source=['tokens.js',...list,'common.js','start.js'].map(read).join('\n')
+const source=['tokens.js',...list,'common.js','briefs.js','packs.js','start.js'].map(read).join('\n')
 function page(search=''){
  const elems={}
  const element=k=>elems[k]??={dataset:{},style:{},addEventListener(){},querySelector:element,
@@ -94,3 +94,29 @@ if(health){
  })
 }
 
+
+test('Each design opens with its own palette and remembers only its own override',()=>{
+ const expected=health?['clay','carbon','lilac','ink','lagoon']:['carbon','lilac','lagoon','ink','clay']
+ for(let i=0;i<5;i++)assert.equal(page('?design='+(i+1))('theme'),expected[i])
+ const ui=page()
+ ui('choose()')
+ assert.deepEqual([...ui('modal.innerHTML').matchAll(/class="preview [^"]*" data-theme="(\w+)"/g)].map(x=>x[1]),expected)
+ ui('choose(true,true)')
+ assert.equal((ui('modal.innerHTML').match(new RegExp('data-theme="'+expected[0]+'"','g'))||[]).length,5)
+ ui("setTheme('ink');setDesign(1);draw()")
+ assert.equal(ui('theme'),expected[1])
+ ui("setDesign(0);draw()")
+ assert.equal(ui('theme'),'ink')
+})
+test('Admin design pack routes use the authored palette, sample-free exports and local assets',()=>{
+ for(let i=0;i<5;i++){
+  const ui=page('?pack='+(i+1)),html=ui('root.innerHTML')
+  assert.match(html,/Design packs/)
+  assert.doesNotMatch(html,/undefined|NaN|<script/)
+  assert.equal((html.match(/<h1[ >]/g)||[]).length,1)
+  assert.ok(ui('briefs['+i+'].do.length>=3 && briefs['+i+'].avoid.length>=3'))
+  for(const file of ui('packAssets('+i+')'))assert.ok(read(file).length>0)
+  assert.ok(ui('packData('+i+').identity')==='cg-1.design@dinis')
+  assert.doesNotMatch(ui('JSON.stringify(packData('+i+'))'),/"answers":|"files":|"events":/)
+ }
+})
