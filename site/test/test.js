@@ -28,6 +28,8 @@
         callback: function (r) {
           if (r.error) return fail(new Error(r.error));
           if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return fail(new Error('drive.appdata not granted'));
+          var extra = String(r.scope || '').split(/\s+/).filter(function (s) { return s && s !== SCOPE; });
+          if (extra.length) { google.accounts.oauth2.revoke(r.access_token, function () {}); return fail(new Error('refused: the token has more access than drive.appdata: ' + extra.join(' '))); }
           tokens[k] = r.access_token; ok(r.access_token);
         },
         error_callback: function (e) { fail(new Error(e.type || 'popup closed')); }
