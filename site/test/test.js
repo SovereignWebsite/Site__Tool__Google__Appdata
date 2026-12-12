@@ -24,7 +24,7 @@
     if (tokens[k]) return Promise.resolve(tokens[k]);
     return new Promise(function (ok, fail) {
       var tc = google.accounts.oauth2.initTokenClient({
-        client_id: clientId(k), scope: SCOPE,
+        client_id: clientId(k), scope: SCOPE, include_granted_scopes: false,
         callback: function (r) {
           if (r.error) return fail(new Error(r.error));
           if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return fail(new Error('drive.appdata not granted'));
