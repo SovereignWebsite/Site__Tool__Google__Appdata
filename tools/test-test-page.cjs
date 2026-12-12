@@ -10,6 +10,8 @@ global.fetch = async (url, o = {}) => { const ok = (j) => ({ status: 200, ok: tr
   if (o.method === 'POST') { const f = { id: 'new' + (++n), name: 'probe.json' }; store.push(f); return ok(f); }
   if (o.method === 'DELETE') { const id = decodeURIComponent(url.split('/files/')[1]); deleted.push(id); return { status: 204, ok: true }; }
   if (url.includes('/files?')) return ok({ files: store }); return ok({}); };
+window.google = global.google;
+if (/<script[^>]+accounts\.google\.com/.test(fs.readFileSync(require('path').join(__dirname, '../site/test/index.html'), 'utf8'))) { console.error('index.html loads Google sign-in before any user action'); process.exit(1); }
 eval(src);
 (async () => {
   handlers.x(); await new Promise((r) => setTimeout(r, 10));

@@ -23,9 +23,20 @@
     if (!id) throw new Error('client ' + k + ' is not set in config.js');
     return id;
   }
+  // Google's sign-in script loads only when a step is pressed, never with the page (no third-party script before a user action).
+  var gisReady = null;
+  function gis() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (!gisReady) gisReady = new Promise(function (ok, fail) {
+      var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = function () { ok(); }; s.onerror = function () { gisReady = null; fail(new Error('Google sign-in did not load')); };
+      document.head.appendChild(s);
+    });
+    return gisReady;
+  }
   function token(k) {
     if (tokens[k]) return Promise.resolve(tokens[k]);
-    return new Promise(function (ok, fail) {
+    return gis().then(function () { return new Promise(function (ok, fail) {
       var tc = google.accounts.oauth2.initTokenClient({
         client_id: clientId(k), scope: SCOPE, include_granted_scopes: false,
         callback: function (r) {
@@ -38,7 +49,7 @@
         error_callback: function (e) { fail(new Error(e.type || 'popup closed')); }
       });
       tc.requestAccessToken({ prompt: '' });
-    });
+    }); });
   }
   function call(k, url, opts) {
     return token(k).then(function (t) {
