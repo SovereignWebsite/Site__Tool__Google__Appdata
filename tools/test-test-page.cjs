@@ -6,7 +6,7 @@ const handlers = {}; const lines = [];
 global.document = { getElementById: (id) => id === 'out' ? { textContent: 'Ready.', appendChild: (l) => lines.push(l.textContent) } : { addEventListener: (_, f) => { handlers[id] = f; } }, createElement: () => ({}) };
 global.window = { APPDATA_TEST: { clientA: 'a', clientB: 'b', clientC: 'c' } };
 let requested = 0;
-global.google = { accounts: { oauth2: { hasGrantedAllScopes: () => true, revoke() {}, initTokenClient: (c) => ({ requestAccessToken() { requested++; c.callback({ access_token: 'T', scope: 'https://www.googleapis.com/auth/drive.appdata' }); } }) } } };
+global.google = { accounts: { oauth2: { hasGrantedAllScopes: () => true, revoke() {}, initTokenClient: (c) => ({ requestAccessToken() { requested++; c.callback({ access_token: 'T', expires_in: 3599, scope: 'https://www.googleapis.com/auth/drive.appdata' }); } }) } } };
 global.fetch = async (url, o = {}) => { const ok = (j) => ({ status: 200, ok: true, json: async () => j });
   if (o.method === 'POST') { const f = { id: 'new' + (++n), name: 'probe.json' }; store.push(f); return ok(f); }
   if (o.method === 'DELETE') { const id = decodeURIComponent(url.split('/files/')[1]); deleted.push(id); return { status: 204, ok: true }; }

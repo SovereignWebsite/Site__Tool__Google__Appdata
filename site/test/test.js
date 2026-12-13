@@ -41,7 +41,8 @@
   function clientsSet() { var c = window.APPDATA_TEST || {}; return !!(c.clientA || c.clientB || c.clientC); }
   var lastStep = null;
   function token(k) {
-    if (tokens[k]) return Promise.resolve(tokens[k]);
+    if (tokens[k] && tokens[k].exp > Date.now() + 60000) return Promise.resolve(tokens[k].value); // a token is reused only within its hour
+    delete tokens[k];
     if (!(window.google && google.accounts && google.accounts.oauth2)) { gis().catch(function () {}); return Promise.reject(new Error('Google sign-in has not loaded yet: wait a moment and press the step again')); }
     return (function () { return new Promise(function (ok, fail) {
       var tc = google.accounts.oauth2.initTokenClient({
@@ -51,7 +52,7 @@
           if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return fail(new Error('drive.appdata not granted'));
           var extra = String(r.scope || '').split(/\s+/).filter(function (s) { return s && s !== SCOPE; });
           if (extra.length) { google.accounts.oauth2.revoke(r.access_token, function () {}); return fail(new Error('refused: the token has more access than drive.appdata: ' + extra.join(' '))); }
-          tokens[k] = r.access_token; ok(r.access_token);
+          tokens[k] = { value: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 }; ok(r.access_token);
         },
         error_callback: function (e) {
           if (e && e.type === 'popup_failed_to_open') { document.getElementById('continue').hidden = false; return fail(new Error('Safari stopped Google\'s window: press Continue with Google')); }
