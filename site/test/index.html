@@ -32,7 +32,7 @@ pre{background:#f0eee7;padding:10px;white-space:pre-wrap;word-break:break-word;f
 <body>
 <main>
 <h1>Google app data folder: test</h1>
-<p>A test page for one question each: is the Drive application data folder shared by every OAuth client in a Google Cloud project, or kept per client? Does it count against the user's storage? Nothing leaves your browser except calls to Google; tokens stay in this page's memory and are gone when you close it. No cookies, no local storage.</p>
+<p>A test page for one question each: is the Drive application data folder shared by every OAuth client in a Google Cloud project, or kept per client? Does it count against the user's storage? Nothing leaves your browser except calls to Google; tokens stay in this page's memory and are gone when you close it. No cookies, no local storage. So that sign-in works in Safari, Google's sign-in script loads when this page opens, so Google learns of the visit before you press anything; no other page of this site loads it.</p>
 <p><strong>A legitimate test run by the Sovereign Website team, for our own team first. Not affiliated with or endorsed by Google.</strong> It asks Google only for access to its own hidden app data folder, never your files, mail or contacts. <a href="mailto:agent@riskmandate.ai">Contact us</a>. <a href="/">Back to the site</a>.</p>
 <ol>
 <li><button id="a">1. Client A: sign in and write a probe</button></li>
@@ -41,6 +41,7 @@ pre{background:#f0eee7;padding:10px;white-space:pre-wrap;word-break:break-word;f
 <li><button id="q">4. Client A: storage before and after a 1 MB file</button></li>
 <li><button id="x">5. Delete the files this page created in this run (and nothing else)</button></li>
 </ol>
+<p><button id="continue" hidden>Continue with Google</button></p>
 <h2>Result</h2>
 <pre id="out">Ready.</pre>
 </main>

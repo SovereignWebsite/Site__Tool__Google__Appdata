@@ -23,20 +23,27 @@
     if (!id) throw new Error('client ' + k + ' is not set in config.js');
     return id;
   }
-  // Google's sign-in script loads only when a step is pressed, never with the page (no third-party script before a user action).
+  // Safari (cell brief AgileCell__Platform__Google cf41f50): Google's script loads when this page opens, because this
+  // page's purpose is Google sign-in (an exception to the site's rule, on this page only); each step asks Google for its
+  // token in the tap itself, with nothing awaited first, so Safari lets the window open. A blocked window offers
+  // "Continue with Google", which repeats the step from its own tap.
   var gisReady = null;
   function gis() {
     if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
     if (!gisReady) gisReady = new Promise(function (ok, fail) {
       var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-      s.onload = function () { ok(); }; s.onerror = function () { gisReady = null; fail(new Error('Google sign-in did not load')); };
+      s.onload = function () { ok(); }; s.onerror = function () { gisReady = null; s.remove(); fail(new Error('Google sign-in did not load')); };
       document.head.appendChild(s);
     });
     return gisReady;
   }
+  if (clientsSet()) gis().catch(function () { log('Google sign-in did not load: check the connection and reload the page', 'fail'); });
+  function clientsSet() { var c = window.APPDATA_TEST || {}; return !!(c.clientA || c.clientB || c.clientC); }
+  var lastStep = null;
   function token(k) {
     if (tokens[k]) return Promise.resolve(tokens[k]);
-    return gis().then(function () { return new Promise(function (ok, fail) {
+    if (!(window.google && google.accounts && google.accounts.oauth2)) { gis().catch(function () {}); return Promise.reject(new Error('Google sign-in has not loaded yet: wait a moment and press the step again')); }
+    return (function () { return new Promise(function (ok, fail) {
       var tc = google.accounts.oauth2.initTokenClient({
         client_id: clientId(k), scope: SCOPE, include_granted_scopes: false,
         callback: function (r) {
@@ -46,10 +53,13 @@
           if (extra.length) { google.accounts.oauth2.revoke(r.access_token, function () {}); return fail(new Error('refused: the token has more access than drive.appdata: ' + extra.join(' '))); }
           tokens[k] = r.access_token; ok(r.access_token);
         },
-        error_callback: function (e) { fail(new Error(e.type || 'popup closed')); }
+        error_callback: function (e) {
+          if (e && e.type === 'popup_failed_to_open') { document.getElementById('continue').hidden = false; return fail(new Error('Safari stopped Google\'s window: press Continue with Google')); }
+          fail(new Error((e && e.type) || 'popup closed'));
+        }
       });
       tc.requestAccessToken({ prompt: '' });
-    }); });
+    }); })();
   }
   function call(k, url, opts) {
     return token(k).then(function (t) {
@@ -76,9 +86,14 @@
   }
   function run(btn, fn) {
     document.getElementById(btn).addEventListener('click', function () {
+      lastStep = fn; document.getElementById('continue').hidden = true;
       fn().catch(function (e) { log('error: ' + e.message, 'fail'); });
     });
   }
+  document.getElementById('continue').addEventListener('click', function () {
+    document.getElementById('continue').hidden = true;
+    if (lastStep) lastStep().catch(function (e) { log('error: ' + e.message, 'fail'); });
+  });
   run('a', function () {
     probeName = 'probe-' + Date.now() + '.json';
     return upload('A', probeName, JSON.stringify({ test: 'appdata', at: new Date().toISOString() })).then(function (f) {

@@ -5,7 +5,8 @@ const store = [{ id: 'other-app-key', name: 'user-key.json' }, { id: 'old-run', 
 const handlers = {}; const lines = [];
 global.document = { getElementById: (id) => id === 'out' ? { textContent: 'Ready.', appendChild: (l) => lines.push(l.textContent) } : { addEventListener: (_, f) => { handlers[id] = f; } }, createElement: () => ({}) };
 global.window = { APPDATA_TEST: { clientA: 'a', clientB: 'b', clientC: 'c' } };
-global.google = { accounts: { oauth2: { hasGrantedAllScopes: () => true, revoke() {}, initTokenClient: (c) => ({ requestAccessToken() { c.callback({ access_token: 'T', scope: 'https://www.googleapis.com/auth/drive.appdata' }); } }) } } };
+let requested = 0;
+global.google = { accounts: { oauth2: { hasGrantedAllScopes: () => true, revoke() {}, initTokenClient: (c) => ({ requestAccessToken() { requested++; c.callback({ access_token: 'T', scope: 'https://www.googleapis.com/auth/drive.appdata' }); } }) } } };
 global.fetch = async (url, o = {}) => { const ok = (j) => ({ status: 200, ok: true, json: async () => j });
   if (o.method === 'POST') { const f = { id: 'new' + (++n), name: 'probe.json' }; store.push(f); return ok(f); }
   if (o.method === 'DELETE') { const id = decodeURIComponent(url.split('/files/')[1]); deleted.push(id); return { status: 204, ok: true }; }
@@ -16,7 +17,7 @@ eval(src);
 (async () => {
   handlers.x(); await new Promise((r) => setTimeout(r, 10));
   if (deleted.length) throw new Error('deleted without creating: ' + deleted);
-  handlers.a(); await new Promise((r) => setTimeout(r, 10));
+  handlers.a(); if (requested !== 1) throw new Error('Safari: the token request did not run inside the tap'); await new Promise((r) => setTimeout(r, 10));
   handlers.x(); await new Promise((r) => setTimeout(r, 10));
   if (JSON.stringify(deleted) !== '["new1"]') throw new Error('deleted ' + JSON.stringify(deleted));
   handlers.x(); await new Promise((r) => setTimeout(r, 10));
