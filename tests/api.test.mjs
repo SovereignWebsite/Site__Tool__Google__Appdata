@@ -139,13 +139,18 @@ test('4 scopes: sign-in asks for identity only, grants add Drive, never more tha
   assert.equal(gis.log.revoked.length, 1); assert.equal(s.isSignedIn(), false);
 });
 
-// 5. No browser storage or cookies in the library.
+// 5. No browser storage or cookies in the library. One exception since v0.7.0: token.mjs's opt-in remember option
+// keeps { email, scopes, expires } (never a token) in localStorage; tests/remember.test.mjs checks what it writes.
 test('5 grep: no localStorage, sessionStorage, document.cookie or indexedDB in the library', () => {
   const dir = fileURLToPath(SRC);
   const files = readdirSync(dir).filter((f) => f.endsWith('.mjs'));
   assert.ok(files.length >= 5);
   for (const f of files) {
-    const src = readFileSync(dir + f, 'utf8');
+    let src = readFileSync(dir + f, 'utf8');
+    if (f === 'token.mjs') {
+      assert.equal((src.match(/localStorage/g) || []).length, 1, 'token.mjs names localStorage once, as the remember default');
+      src = src.replace('globalThis.localStorage', '');
+    }
     for (const bad of [/localStorage/, /sessionStorage/, /document\.cookie/, /indexedDB/i]) assert.ok(!bad.test(src), `${f} uses ${bad}`);
   }
 });
