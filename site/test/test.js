@@ -130,9 +130,11 @@
     var mine = created.slice();
     if (!mine.length) { log('nothing to delete: this page has created no file in this run (files from earlier runs, or from any other app, are left alone)'); return Promise.resolve(); }
     var gone = 0;
+    // Ask for each client's token now, inside the tap (Safari), before the deletes run one after another.
+    var ready = Promise.all(mine.map(function (f) { return f.client; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) { return token(c); }));
     return mine.reduce(function (p, f) {
       return p.then(function () { return call(f.client, API + '/files/' + encodeURIComponent(f.id), { method: 'DELETE' }); })
         .then(function () { gone++; created = created.filter(function (c) { return c.id !== f.id; }); log('deleted ' + f.name + ' (id ' + f.id + '), created by this page with client ' + f.client); });
-    }, Promise.resolve()).then(function () { log('deleted ' + gone + ' file(s), all created by this page in this run; nothing else was touched'); });
+    }, ready).then(function () { log('deleted ' + gone + ' file(s), all created by this page in this run; nothing else was touched'); });
   });
 })();
