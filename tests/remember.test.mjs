@@ -177,10 +177,12 @@ test('remember needs a checked account (domain or verified), and keys per client
   assert.equal(other.remembered(), null);
 });
 
-test('the token is never written anywhere by token.mjs', () => {
+test('the token is written only to the tab store, and only by saveTab (persist: tab, v0.9.0)', () => {
   const src = readFileSync(new URL('token.mjs', SRC), 'utf8');
   const writes = [...src.matchAll(/setItem\(([^)]*)\)/g)].map((m) => m[1]);
-  assert.equal(writes.length, 1);
+  assert.equal(writes.length, 2);
   assert.match(writes[0], /^KEY, JSON\.stringify\(\{ email, scopes, expires \}$/);
-  assert.equal(/sessionStorage|indexedDB|document\.cookie/.test(src), false);
+  assert.equal(writes[1], 'TAB_KEY, sealed', 'only the sealed value goes to the tab');
+  assert.match(src, /const sealed = await sealer\(\)\.seal\(\{ token: t\.value/);
+  assert.equal(/indexedDB|document\.cookie/.test(src), false);
 });

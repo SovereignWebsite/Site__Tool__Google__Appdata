@@ -148,8 +148,13 @@ test('5 grep: no localStorage, sessionStorage, document.cookie or indexedDB in t
   for (const f of files) {
     let src = readFileSync(dir + f, 'utf8');
     if (f === 'token.mjs') {
-      assert.equal((src.match(/localStorage/g) || []).length, 1, 'token.mjs names localStorage once, as the remember default');
-      src = src.replace('globalThis.localStorage', '');
+      assert.equal((src.match(/localStorage/g) || []).length, 2, 'token.mjs names localStorage as the remember default, and in a comment');
+      assert.equal((src.match(/sessionStorage/g) || []).length, 2, 'v0.9.0: sessionStorage only as the persist: tab default, and in a comment');
+      src = src.replace(/globalThis\.localStorage|globalThis\.sessionStorage|sessionStorage, never in\n  \/\/ localStorage|IndexedDB/g, '');
+    }
+    if (f === 'tabseal.mjs') { // v0.9.0: the browser's key pair lives in IndexedDB, only here
+      assert.equal((src.match(/globalThis\.indexedDB/g) || []).length, 1);
+      src = src.replace(/globalThis\.indexedDB|IndexedDB|indexedDbKeys/g, '');
     }
     for (const bad of [/localStorage/, /sessionStorage/, /document\.cookie/, /indexedDB/i]) assert.ok(!bad.test(src), `${f} uses ${bad}`);
   }
