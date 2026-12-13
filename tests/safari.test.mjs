@@ -1,0 +1,112 @@
+// safari.test.mjs: G17 v0.8.0 (AD8-1 to AD8-3). Safari opens Google's window only when requestAccessToken runs in the
+// tap itself, so signIn() and grant() must reach it with nothing awaited; errors carry a reason a page can branch on.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const SRC = new URL(`../${process.env.API_DIR || 'api-src'}/`, import.meta.url);
+const { createSession, loadGis, GIS_URL, GoogleApiError, VERSION } = await import(new URL('index.mjs', SRC).href);
+
+// A stand-in for google.accounts.oauth2 that records whether requestAccessToken ran, and answers as told.
+function gis({ errorType = null, error = null } = {}) {
+  const log = { requested: 0 };
+  return {
+    log,
+    initTokenClient(cfg) {
+      return {
+        requestAccessToken() {
+          log.requested++;
+          queueMicrotask(() => {
+            if (errorType) return cfg.error_callback({ type: errorType });
+            if (error) return cfg.callback({ error });
+            cfg.callback({ access_token: 'tok', expires_in: 3599, scope: cfg.scope });
+          });
+        },
+      };
+    },
+    revoke(t, cb) { cb(); },
+  };
+}
+const fetchNone = async () => { throw new Error('no network in this test'); };
+
+test('version is v0.8.0', () => assert.equal(VERSION, 'v0.8.0'));
+
+test('AD8-3: signIn() and grant() reach requestAccessToken before returning, with nothing awaited', async () => {
+  const g = gis();
+  const s = createSession({ clientId: 'cid', env: { gis: g, fetch: fetchNone } });
+  const p = s.signIn();
+  assert.equal(g.log.requested, 1, 'signIn asked Google synchronously, inside the tap');
+  await p;
+  const q = s.grant(['appdata']);
+  assert.equal(g.log.requested, 2, 'grant asked Google synchronously, inside the tap');
+  await q;
+});
+
+test('AD8-3: with remember on, signIn() still asks synchronously', async () => {
+  const g = gis();
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  const s = createSession({ clientId: 'cid', account: 'verified', remember: { days: 1 }, env: { gis: g, fetch: fetchNone, storage } });
+  s.signIn().catch(() => {}); // the account check fails (no network); only the synchronous request matters here
+  assert.equal(g.log.requested, 1);
+});
+
+for (const [type, reason] of [['popup_failed_to_open', 'popup_blocked'], ['popup_closed', 'popup_closed'], ['unknown', 'unknown'], ['something_new', 'unknown']]) {
+  test(`AD8-1: GIS error ${type} gives reason ${reason}`, async () => {
+    const s = createSession({ clientId: 'cid', env: { gis: gis({ errorType: type }), fetch: fetchNone } });
+    await assert.rejects(s.signIn(), (e) => e instanceof GoogleApiError && e.reason === reason && e.status === 401 && e.message.includes(type));
+  });
+}
+
+test('AD8-1: GIS not loaded gives reason gis_missing; access_denied gives cancelled; other refusals refused', async () => {
+  const none = createSession({ clientId: 'cid', env: { fetch: fetchNone } });
+  const saved = globalThis.google; delete globalThis.google;
+  try { await assert.rejects(none.signIn(), (e) => e.reason === 'gis_missing' && /not loaded/.test(e.message)); } finally { if (saved) globalThis.google = saved; }
+  await assert.rejects(createSession({ clientId: 'cid', env: { gis: gis({ error: 'access_denied' }), fetch: fetchNone } }).signIn(), (e) => e.reason === 'cancelled');
+  await assert.rejects(createSession({ clientId: 'cid', env: { gis: gis({ error: 'invalid_client' }), fetch: fetchNone } }).signIn(), (e) => e.reason === 'refused');
+  await assert.rejects(createSession({ clientId: 'cid', domain: 'example.org', env: { gis: gis({ error: 'access_denied', }), fetch: fetchNone } }).signIn(), (e) => e.reason === 'cancelled');
+});
+
+// A minimal document: records the script tags appended to head.
+function doc() {
+  const added = [];
+  return {
+    added,
+    createElement(tag) { const el = { tag, removed: false, remove() { this.removed = true; } }; return el; },
+    head: { append(el) { added.push(el); } },
+  };
+}
+
+test('AD8-2: loadGis adds one script tag for Google\'s client, resolves when GIS is on the page, and can retry after a failure', async () => {
+  const saved = globalThis.google; delete globalThis.google;
+  try {
+    const d = doc();
+    const a = loadGis({ document: d });
+    const b = loadGis({ document: d });
+    assert.equal(a, b, 'one load at a time');
+    assert.equal(d.added.length, 1);
+    assert.equal(d.added[0].src, GIS_URL);
+    assert.equal(GIS_URL, 'https://accounts.google.com/gsi/client');
+    d.added[0].onerror();
+    await assert.rejects(a, (e) => e.reason === 'gis_missing');
+    assert.equal(d.added[0].removed, true, 'the failed tag is removed');
+    const c = loadGis({ document: d });
+    assert.equal(d.added.length, 2, 'a failed load can be tried again');
+    globalThis.google = { accounts: { oauth2: {} } };
+    d.added[1].onload();
+    assert.equal(await c, globalThis.google.accounts);
+    assert.equal(await loadGis({ document: d }), globalThis.google.accounts, 'already loaded: no new tag');
+    assert.equal(d.added.length, 2);
+  } finally { if (saved) globalThis.google = saved; else delete globalThis.google; }
+});
+
+test('AD8-2: a script that loads without GIS, or never answers, is a gis_missing failure', async () => {
+  const saved = globalThis.google; delete globalThis.google;
+  try {
+    const d = doc();
+    const a = loadGis({ document: d });
+    d.added[0].onload();
+    await assert.rejects(a, (e) => e.reason === 'gis_missing');
+    const t = loadGis({ document: d, timeoutMs: 5 });
+    await assert.rejects(t, (e) => e.reason === 'gis_missing');
+  } finally { if (saved) globalThis.google = saved; }
+});

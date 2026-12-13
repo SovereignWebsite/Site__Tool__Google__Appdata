@@ -76,12 +76,12 @@ test('auto sign-in: a valid ID token gives who is signed in, from memory, with n
   assert.equal(JSON.stringify(me).includes('eyJ'), false, 'the raw ID token is not returned');
 });
 
-test('a fresh nonce per attempt, and a token carrying another nonce is refused', async () => {
+test('a fresh nonce per attempt, and a token carrying another nonce is never believed (v0.8.0: ignored, AD6-1)', async () => {
   const key = await rsaKey('k1');
   let first;
-  const { identity, calls } = await setup({ keys: [key], answer: (config) => { first ??= config.nonce; return sign(key, claims(first)); } });
+  const { identity, calls } = await setup({ keys: [key], timeoutMs: 50, answer: (config) => { first ??= config.nonce; return sign(key, claims(first)); } });
   await identity.autoSignIn();
-  await assert.rejects(identity.autoSignIn(), (e) => e instanceof GoogleApiError && /nonce/.test(e.message));
+  await assert.rejects(identity.autoSignIn(), (e) => e instanceof GoogleApiError && e.status === 401 && /no automatic sign-in/.test(e.message));
   assert.notEqual(calls.initialize[0].nonce, calls.initialize[1].nonce);
   assert.equal(identity.current(), null, 'a refused token leaves nobody signed in');
 });
@@ -234,4 +234,29 @@ test('a throw from google.accounts.id rejects at once and leaves no timer to can
     assert.equal(calls.cancel, 0, `no late cancel after a throw in ${where}`);
     await assert.rejects(identity.autoSignIn(), /GIS failed/, 'not stuck as busy');
   }
+});
+
+test('AD6-1: a credential from a timed-out attempt arriving during the next one is ignored; the next one gets its own', async () => {
+  const key = await rsaKey('k1');
+  const nonces = [];
+  const { id } = fakeId(() => 'silence');
+  id.prompt = async function () { nonces.push(this.config.nonce); };
+  const identity = createIdentity({ clientId: CLIENT, timeoutMs: 30, env: { id, fetch: certs([key]), now: () => NOW } });
+  await assert.rejects(identity.autoSignIn(), /no automatic sign-in/);
+  const second = identity.autoSignIn();
+  await new Promise((r) => setTimeout(r, 0));
+  id.config.callback({ credential: await sign(key, claims(nonces[0])) }); // the first attempt's late credential
+  id.config.callback({ credential: await sign(key, claims(nonces[1])) }); // this attempt's own
+  assert.equal((await second).email, 'ana@example.org');
+});
+
+test('AD6-2: a signature of impossible base64url length is refused as malformed, before any key is used', async () => {
+  const key = await rsaKey('k1');
+  const log = [];
+  const { identity } = await setup({ keys: [key], fetchLog: log, answer: async (config) => {
+    const t = await sign(key, claims(config.nonce));
+    return t.slice(0, t.lastIndexOf('.') + 1) + 'A'; // one base64url character: no whole byte
+  } });
+  await assert.rejects(identity.autoSignIn(), (e) => e instanceof GoogleApiError && e.status === 401 && /ID token refused: malformed/.test(e.message));
+  assert.equal(log.length, 0, 'Google\'s keys were not fetched');
 });
