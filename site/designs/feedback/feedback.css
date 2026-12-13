@@ -60,7 +60,7 @@ details{margin:1rem 0}
  fieldset{gap:.3rem}fieldset span{padding:.45rem;font-size:.94rem}
 }
 @media(prefers-reduced-motion:no-preference){
- section>div:not(.status){animation:reveal .2s ease-out}
+ section>div:not(.status):not(#compose){animation:reveal .2s ease-out}
  @keyframes reveal{from{opacity:0;transform:translateY(5px)}}
 }
 @media(forced-colors:active){input:checked+span{outline:2px solid Highlight}}
