@@ -182,10 +182,12 @@ export function createSession({ clientId = '', scopes, hosts = TOKEN_HOSTS, doma
   }
   // Counts signOut() calls, so a resume that was under way when the session ended neither signs it back in nor drops.
   let ends = 0;
+  let touched = false; // this session began a resume: its signOut() without a token keeps to its own entry
   async function resumeOnce(signal) {
     if (!persist || token) return token ? { scopes: [...token.scopes], email: token.email } : null;
     if (signal?.aborted) return null;
     const at = ends;
+    touched = true;
     const stale = () => Boolean(signal?.aborted) || ends !== at;
     const read = await readTab(stale);
     if (!read || stale()) return null;
@@ -327,7 +329,8 @@ export function createSession({ clientId = '', scopes, hosts = TOKEN_HOSTS, doma
     /** Revoke the token at Google and forget it. Removes the kept entry only if it is this session's own (v0.11.0). */
     // v0.11.0: a session that holds a token is a person signing out here, so whatever this browser keeps under this
     // name goes, even an entry another tab wrote later (End session on a shared computer must leave nothing kept). A
-    // session without a token (its resume failed or was abandoned) removes only the entry it read itself (review HC72-1).
-    async signOut() { const t = token?.value; const held = Boolean(token); token = null; wanted = new Set(); ends++; forget(); if (held) dropAny(); else dropTab(); await revoke(t); },
+    // session without a token that began a resume (it failed or was abandoned) removes only the entry it read itself
+    // (review HC72-1). One that never resumed or signed in (End session run before resume() at load) removes it all.
+    async signOut() { const t = token?.value; const held = Boolean(token); token = null; wanted = new Set(); ends++; forget(); if (held || !touched) dropAny(); else dropTab(); await revoke(t); },
   };
 }

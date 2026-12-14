@@ -171,3 +171,16 @@ for (const persist of ['tab', 'device']) {
     assert.equal(store.map.has(KEY), false, 'nothing is kept after a sign-out by a signed-in session');
   });
 }
+
+// v0.11.0 (cl-1.google.tools' review note): End session run before resume() at load, on a session that never resumed
+// or signed in, still clears what this browser keeps (a shared computer).
+for (const persist of ['tab', 'device']) {
+  const KEY = KEYS[persist];
+  test(`${persist}: signOut on a fresh session that never resumed removes the kept entry`, async () => {
+    const f = fake(), store = memoryStorage(), keys = keyStore();
+    await make(f, persist, store, keys).signIn();
+    assert.ok(store.map.has(KEY));
+    await make(f, persist, store, keys).signOut();
+    assert.equal(store.map.has(KEY), false);
+  });
+}
