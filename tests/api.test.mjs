@@ -148,9 +148,11 @@ test('5 grep: no localStorage, sessionStorage, document.cookie or indexedDB in t
   for (const f of files) {
     let src = readFileSync(dir + f, 'utf8');
     if (f === 'token.mjs') {
-      assert.equal((src.match(/localStorage/g) || []).length, 2, 'token.mjs names localStorage as the remember default, and in a comment');
+      // localStorage: the remember default, the persist: 'device' default (v0.10.0) and one comment; sessionStorage: the
+      // persist: 'tab' default and one comment. Nothing else in the library names browser storage.
+      assert.equal((src.match(/localStorage/g) || []).length, 3, 'token.mjs names localStorage as the remember and persist device defaults, and in a comment');
       assert.equal((src.match(/sessionStorage/g) || []).length, 2, 'v0.9.0: sessionStorage only as the persist: tab default, and in a comment');
-      src = src.replace(/globalThis\.localStorage|globalThis\.sessionStorage|sessionStorage, never in\n  \/\/ localStorage|IndexedDB/g, '');
+      src = src.replace(/globalThis\.localStorage|globalThis\.sessionStorage|in this tab's sessionStorage|in this browser's localStorage|IndexedDB/g, '');
     }
     if (f === 'tabseal.mjs') { // v0.9.0: the browser's key pair lives in IndexedDB, only here
       assert.equal((src.match(/globalThis\.indexedDB/g) || []).length, 1);

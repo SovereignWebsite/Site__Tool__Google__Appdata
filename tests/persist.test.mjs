@@ -42,11 +42,11 @@ const make = (f, tabStorage, extra = {}, keys = browserKeys) => createSession({ 
 const opened = (tab, keys = browserKeys) => createTabSeal({ name: KEY, keys }).open(tab.map.get(KEY));
 const sealed = (value, keys = browserKeys) => createTabSeal({ name: KEY, keys }).seal(value);
 
-test('version is v0.9.0', () => assert.equal(VERSION, 'v0.9.0'));
+test('version is v0.10.0', () => assert.equal(VERSION, 'v0.10.0'));
 
 test('persist is opt-in, only "tab", and only with a checked account', () => {
   assert.throws(() => createSession({ clientId: 'cid', persist: 'tab' }), /needs domain or account/);
-  assert.throws(() => createSession({ clientId: 'cid', account: 'verified', persist: 'local' }), /persist must be "tab"/);
+  assert.throws(() => createSession({ clientId: 'cid', account: 'verified', persist: 'local' }), /persist must be "tab" or "device"/);
   const tab = memoryStorage();
   const s = createSession({ clientId: 'cid', account: 'verified', env: { gis: fake().gis, fetch: fake().fetch, tabStorage: tab } });
   return s.signIn().then(() => assert.equal(tab.map.size, 0, 'without persist nothing is kept'));

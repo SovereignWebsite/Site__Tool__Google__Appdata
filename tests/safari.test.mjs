@@ -28,7 +28,7 @@ function gis({ errorType = null, error = null } = {}) {
 }
 const fetchNone = async () => { throw new Error('no network in this test'); };
 
-test('version is v0.8.0 or later', () => assert.match(VERSION, /^v0\.(8|9)\.\d+$/));
+test('version is v0.8.0 or later', () => assert.match(VERSION, /^v0\.(8|9|10)\.\d+$/));
 
 test('AD8-3: signIn() and grant() reach requestAccessToken before returning, with nothing awaited', async () => {
   const g = gis();
