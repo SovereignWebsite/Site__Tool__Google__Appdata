@@ -28,7 +28,7 @@ function gis({ errorType = null, error = null } = {}) {
 }
 const fetchNone = async () => { throw new Error('no network in this test'); };
 
-test('version is v0.8.0 or later', () => assert.match(VERSION, /^v0\.(8|9|10)\.\d+$/));
+test('version is v0.8.0 or later', () => assert.match(VERSION, /^v0\.(8|9|10|11)\.\d+$/));
 
 test('AD8-3: signIn() and grant() reach requestAccessToken before returning, with nothing awaited', async () => {
   const g = gis();
@@ -66,13 +66,25 @@ test('AD8-1: GIS not loaded gives reason gis_missing; access_denied gives cancel
   await assert.rejects(createSession({ clientId: 'cid', domain: 'example.org', env: { gis: gis({ error: 'access_denied', }), fetch: fetchNone } }).signIn(), (e) => e.reason === 'cancelled');
 });
 
-// A minimal document: records the script tags appended to head.
-function doc() {
+// A minimal document: records the script tags appended to head; querySelector finds a tag by its exact src.
+function doc(present = []) {
   const added = [];
   return {
     added,
     createElement(tag) { const el = { tag, removed: false, remove() { this.removed = true; } }; return el; },
     head: { append(el) { added.push(el); } },
+    querySelector(sel) { return [...present, ...added].find((el) => !el.removed && sel === `script[src="${el.src}"]`) ?? null; },
+  };
+}
+// A script tag the page wrote itself, with its own handlers: events go to listeners, never through onload.
+function pageTag(src) {
+  const on = { load: [], error: [] };
+  return {
+    tag: 'script', src, removed: false, remove() { this.removed = true; }, onload: 'page', onerror: 'page',
+    addEventListener(type, fn) { on[type].push(fn); },
+    removeEventListener(type, fn) { on[type] = on[type].filter((f) => f !== fn); },
+    fire(type) { for (const fn of [...on[type]]) fn(); },
+    listeners: () => on.load.length + on.error.length,
   };
 }
 
@@ -109,4 +121,32 @@ test('AD8-2: a script that loads without GIS, or never answers, is a gis_missing
     const t = loadGis({ document: d, timeoutMs: 5 });
     await assert.rejects(t, (e) => e.reason === 'gis_missing');
   } finally { if (saved) globalThis.google = saved; }
+});
+
+test('v0.11.0: a GIS script tag already on the page (or only google.accounts.id loaded) gets no second tag; loadGis waits on that tag', async () => {
+  const saved = globalThis.google;
+  try {
+    globalThis.google = { accounts: { id: {} } };                 // only the identity half on the page so far
+    const tag = pageTag(GIS_URL), d = doc([tag]);
+    const a = loadGis({ document: d });
+    assert.equal(d.added.length, 0, 'no second script tag');
+    assert.equal(tag.onload, 'page', 'the page\'s own handlers are left alone');
+    globalThis.google.accounts.oauth2 = {};
+    tag.fire('load');
+    assert.equal(await a, globalThis.google.accounts);
+    assert.equal(tag.listeners(), 0, 'its listeners are removed once settled');
+    delete globalThis.google;
+    const tag2 = pageTag(GIS_URL), d2 = doc([tag2]);
+    const b = loadGis({ document: d2 });
+    tag2.fire('error');
+    await assert.rejects(b, (e) => e.reason === 'gis_missing');
+    assert.equal(tag2.removed, false, 'a tag the page wrote is never removed');
+    assert.equal(d2.added.length, 0);
+    const c = loadGis({ document: d2, timeoutMs: 5 });            // a tag that never answers: the time limit still holds
+    await assert.rejects(c, (e) => e.reason === 'gis_missing');
+    const other = pageTag('https://example.org/other.js'), d3 = doc([other]);
+    loadGis({ document: d3, timeoutMs: 5 }).catch(() => {});
+    assert.equal(d3.added.length, 1, 'another script does not count');
+    await new Promise((r) => setTimeout(r, 10));
+  } finally { if (saved) globalThis.google = saved; else delete globalThis.google; }
 });

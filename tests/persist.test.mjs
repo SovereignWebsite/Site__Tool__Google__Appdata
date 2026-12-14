@@ -42,7 +42,7 @@ const make = (f, tabStorage, extra = {}, keys = browserKeys) => createSession({ 
 const opened = (tab, keys = browserKeys) => createTabSeal({ name: KEY, keys }).open(tab.map.get(KEY));
 const sealed = (value, keys = browserKeys) => createTabSeal({ name: KEY, keys }).seal(value);
 
-test('version is v0.10.0', () => assert.equal(VERSION, 'v0.10.0'));
+test('version is v0.11.0', () => assert.equal(VERSION, 'v0.11.0'));
 
 test('persist is opt-in, only "tab", and only with a checked account', () => {
   assert.throws(() => createSession({ clientId: 'cid', persist: 'tab' }), /needs domain or account/);
